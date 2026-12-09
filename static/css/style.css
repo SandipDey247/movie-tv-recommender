@@ -383,3 +383,58 @@ body {
     border-color: #f8fafc;
     color: #f8fafc;
 }
+
+@media (max-width: 768px) {
+    .movie-hero {
+        flex-direction: column;
+        align-items: center;
+        padding: 20px;
+        gap: 24px;
+    }
+
+    .movie-poster {
+        width: 220px;
+        max-width: 100%;
+    }
+
+    .movie-info {
+        width: 100%;
+    }
+
+    .movie-info h1 {
+        font-size: 28px;
+    }
+
+    .metadata-grid, 
+    .recommendation-filters {
+        grid-template-columns: 1fr;
+    }
+
+    .movie-metadata,
+    .recommendation-filters {
+        padding:20px;
+    }
+
+    .filter-actions {
+        flex-wrap: wrap;
+    }
+
+    .movie-metadata > h2,
+    .recommendation-section > h2 {
+        font-size: 24px;
+    }
+
+    .hero-section {
+        padding: 32px 20px;
+        margin-bottom: 24px;
+    }
+
+    .hero-section h1 {
+        font-size: 28px;
+    }
+}
+
+
+    
+
+
