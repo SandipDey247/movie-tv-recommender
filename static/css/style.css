@@ -384,6 +384,23 @@ body {
     color: #f8fafc;
 }
 
+.poster-placeholder {
+    width: 100%;
+    aspect-ratio: 2/3;
+    background-color: #354052;
+    color: #a0aec0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 12px;
+    font-size: 14px;
+}
+
+.movie-poster > .poster-placeholder{
+    border-radius: 12px;
+}
+
 @media (max-width: 768px) {
     .movie-hero {
         flex-direction: column;

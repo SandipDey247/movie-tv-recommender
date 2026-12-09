@@ -12,7 +12,7 @@ endblock %} {% block content %}
       alt="{{ movie.primary_title }}"
     />
     {% else %}
-    <p>No poster available.</p>
+    <div class="poster-placeholder">No poster available.</div>
     {% endif %}
   </div>
   <div class="movie-info">
@@ -23,7 +23,7 @@ endblock %} {% block content %}
     <p><strong>Release Year:</strong> {{ movie.release_year }}</p>
     <p><strong>IMDB Rating:</strong> <span class="movie-rating">{{ movie.imdb_rating }} / 10</span></p>
     <p><strong> Votes:</strong> {{ "{:,}".format(movie.imdb_votes) }}</p>
-    <p><strong>Runtime:</strong> {{ movie.runtime_mins}} minutes</p>
+    <p><strong>Runtime:</strong> {% if movie.runtime_mins %} {{ movie.runtime_mins}} minutes {% else %} Not specified. {% endif %}</p>
     <p>
       <strong>Genres:</strong>
       {% if genres %} {% for genre in genres %} <span class="genre-keyword-tag"> {{ genre.genre_name }} </span> {% endfor %} {% else %} No genres available. {% endif
@@ -36,7 +36,7 @@ endblock %} {% block content %}
     </p>
     <div class="movie-overview">
       <h2>Overview:</h2> 
-      <p>{{ movie.overview }} </p>
+      <p> {% if movie.overview %} {{ movie.overview }} {% else %} No overview available. {% endif %}</p>
     </div>
   </div>
 </section>
@@ -44,30 +44,29 @@ endblock %} {% block content %}
   <h2>Movie Information</h2>
   <div class="metadata-grid">
     <p>
-      <strong>Director:</strong> {% if directors %} {% for director in directors %}
-      {{ director.person_name }} {% if not loop.last %},{% endif %} {% endfor %} {%
-      else %} No directors available. {% endif %}
+      <strong>Director:</strong>{% if directors %}{% for director in directors %}{{ director.person_name }}{% if not loop.last %}, {% endif %}{% endfor %}{%
+      else %}No directors available.{% endif %}
     </p>
     <p>
-      <strong>Writer:</strong> {% if writers %} {% for writer in writers %} {{
-      writer.person_name }}{% if not loop.last %},{% endif %} {% endfor %} {% else
-      %} No writers available. {% endif %}
+      <strong>Writer:</strong>{% if writers %}{% for writer in writers %}{{
+      writer.person_name }}{% if not loop.last %}, {% endif %}{% endfor %}{% else
+      %}No writers available.{% endif %}
     </p>
     <p>
-      <strong>Actors:</strong> {% if actors %} {% for actor in actors %} {{
-      actor.person_name }} {% if not loop.last %},{% endif %} {% endfor %} {% else
-      %} No actors available. {% endif %}
+      <strong>Actors:</strong>{% if actors %}{% for actor in actors %}{{
+      actor.person_name }}{% if not loop.last %}, {% endif %}{% endfor %}{% else
+      %}No actors available.{% endif %}
     </p>
     <p>
-      <strong>Production Companies:</strong> {% if companies %} {% for company in
-      companies %} {{ company.company_name }} {% if not loop.last %},{% endif %} {%
+      <strong>Production Companies:</strong>{% if companies %}{% for company in
+      companies %}{{ company.company_name }}{% if not loop.last %}, {% endif %} {%
       endfor %} {% else %} No production companies available. {% endif %}
     </p>
     <p>
-      <strong>Countries of Origin:</strong> {% if countries %} {% for country in
-      countries %} {{ available_countries.get(country.country_code,
-      country.country_code) }} {% if not loop.last %},{% endif %} {% endfor %} {%
-      else %} No countries available. {% endif %}
+      <strong>Countries of Origin:</strong>{% if countries %}{% for country in
+      countries %}{{ available_countries.get(country.country_code,
+      country.country_code) }}{% if not loop.last %}, {% endif %}{% endfor %}{%
+      else %}No countries available.{% endif %}
     </p>
     <p>
       <strong>Budget:</strong> {{ "${:,.2f}".format(movie.budget) if movie.budget
@@ -123,16 +122,22 @@ endblock %} {% block content %}
       <a class="btn btn-outline-secondary" href="{{ url_for('get_details', imdb_id=movie.imdb_id) }}">Reset Filters</a>
     </div>  
   </form>
-  <div class="container text-center">
-    <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-4">
-      {% for movie in recommendations %}
-      <div class="col">
-        {% include "movie_card.html" %}
+  {% if recommendations %}
+    <div class="container text-center">
+      <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-4">
+        {% for movie in recommendations %}
+        <div class="col">
+            {% include "movie_card.html" %}
+        </div>
+        {% endfor %}
       </div>
-      {% else %}
-      <div class="col">No movies found.</div>
-      {% endfor %}
     </div>
-  </div>
+  {% else %}
+    <div class="empty-state">
+      <h2>No recommendations found</h2>
+      <p>Try selecting a different language or country or reset your filters.</p>
+      <a class="btn btn-primary" href="{{ url_for('get_details', imdb_id=movie.imdb_id) }}">Reset Filters</a>
+    </div>
+  {% endif %}
 </section>
 {% endblock %}
