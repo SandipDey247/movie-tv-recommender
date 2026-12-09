@@ -1,0 +1,33 @@
+{% extends "base.html" %} {% block title %}Movie Recommender{% endblock %} {%
+block content %}
+<section class="hero-section">
+  <h1>Welcome to the Movie Recommender</h1>
+  <p>
+    Discover your next favourite movie with our intelligent recommendation system.
+    Explore similar movies based on genres, cast, directors, keywords, storylines,
+    and more. Find hidden gems and rediscover the films you love.
+  </p>
+  <form action="{{ url_for('search') }}" method="get" class="hero-search d-flex">
+    <input type="search" name="query" class="form-control me-2" placeholder="Search for a movie" aria-label="Search for a movie" required>
+    <button class="btn btn-primary" type="submit">Search</button>
+  </form>
+  <p class="movie-count">Explore {{ "{:,}".format(total_movies) }} movies</p>
+</section>
+
+
+<section class="popular-section">
+  <div class="container text-start">
+    <h2>Top 10 Most Voted Movies</h2>
+    <p>With minimum 1000 votes</p>
+    <div class="text-center row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-4">
+        {% for movie in top_movies %}
+        <div class="col">
+          {% include "movie_card.html" %}
+        </div>
+        {% else %}
+        <div class="col">No movies found.</div>
+        {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

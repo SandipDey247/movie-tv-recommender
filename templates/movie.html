@@ -1,0 +1,138 @@
+{% extends "base.html" %} {% block title %} {{ movie.primary_title }} {%
+endblock %} {% block content %}
+<section class="movie-hero"
+  {% if movie.backdrop_path %}
+      style="background-image: linear-gradient(rgba(16, 20, 30, 0.8),rgba(16, 20, 30, 0.8)),url('https://image.tmdb.org/t/p/w1280{{ movie.backdrop_path }}');"
+  {% endif %}
+>
+  <div class="movie-poster">
+    {% if movie.poster_path %}
+    <img
+      src="https://image.tmdb.org/t/p/w342{{ movie.poster_path }}"
+      alt="{{ movie.primary_title }}"
+    />
+    {% else %}
+    <p>No poster available.</p>
+    {% endif %}
+  </div>
+  <div class="movie-info">
+    {#{% for key, value in movie._mapping.items() %}
+    <p><strong>{{ key }}:</strong> {{ value }}</p>
+    {% endfor %}#}
+    <h1>{{ movie.primary_title }}</h1>
+    <p><strong>Release Year:</strong> {{ movie.release_year }}</p>
+    <p><strong>IMDB Rating:</strong> <span class="movie-rating">{{ movie.imdb_rating }} / 10</span></p>
+    <p><strong> Votes:</strong> {{ "{:,}".format(movie.imdb_votes) }}</p>
+    <p><strong>Runtime:</strong> {{ movie.runtime_mins}} minutes</p>
+    <p>
+      <strong>Genres:</strong>
+      {% if genres %} {% for genre in genres %} <span class="genre-keyword-tag"> {{ genre.genre_name }} </span> {% endfor %} {% else %} No genres available. {% endif
+      %}
+    </p>
+    <p>
+      <strong>Original Language:</strong> {{
+      available_languages.get(movie.original_language , "Language not specified.")
+      }}
+    </p>
+    <div class="movie-overview">
+      <h2>Overview:</h2> 
+      <p>{{ movie.overview }} </p>
+    </div>
+  </div>
+</section>
+<section class="movie-metadata">
+  <h2>Movie Information</h2>
+  <div class="metadata-grid">
+    <p>
+      <strong>Director:</strong> {% if directors %} {% for director in directors %}
+      {{ director.person_name }} {% if not loop.last %},{% endif %} {% endfor %} {%
+      else %} No directors available. {% endif %}
+    </p>
+    <p>
+      <strong>Writer:</strong> {% if writers %} {% for writer in writers %} {{
+      writer.person_name }}{% if not loop.last %},{% endif %} {% endfor %} {% else
+      %} No writers available. {% endif %}
+    </p>
+    <p>
+      <strong>Actors:</strong> {% if actors %} {% for actor in actors %} {{
+      actor.person_name }} {% if not loop.last %},{% endif %} {% endfor %} {% else
+      %} No actors available. {% endif %}
+    </p>
+    <p>
+      <strong>Production Companies:</strong> {% if companies %} {% for company in
+      companies %} {{ company.company_name }} {% if not loop.last %},{% endif %} {%
+      endfor %} {% else %} No production companies available. {% endif %}
+    </p>
+    <p>
+      <strong>Countries of Origin:</strong> {% if countries %} {% for country in
+      countries %} {{ available_countries.get(country.country_code,
+      country.country_code) }} {% if not loop.last %},{% endif %} {% endfor %} {%
+      else %} No countries available. {% endif %}
+    </p>
+    <p>
+      <strong>Budget:</strong> {{ "${:,.2f}".format(movie.budget) if movie.budget
+      else "Budget not specified." }}
+    </p>
+    <p>
+      <strong>Revenue:</strong> {{ "${:,.2f}".format(movie.revenue) if movie.revenue
+      else "Revenue not specified." }}
+    </p>
+    <p>
+      <strong>Collection:</strong> {% if collection %} {{ collection.collection_name
+      }} {% else %} Not part of a collection. {% endif %}
+    </p>
+  </div>
+  <p class="movie-keywords">
+    <strong>Keywords:</strong> {% if keywords %} {% for keyword in keywords %} <span class="genre-keyword-tag"> {{
+    keyword.keyword_name }} </span> {% endfor %} {% else %} No keywords available. {% endif %}
+  </p>
+</section>
+<section class="recommendation-section">
+  <h2>Similar Movies</h2>
+  <form class="recommendation-filters" action="{{ url_for('get_details', imdb_id=movie.imdb_id) }}" method="get">
+    <div class="filter-group" data-bs-theme="dark">
+      <label for="selected_language">Choose a Language:</label>
+      <select class="form-select" name="language" id="selected_language">
+        <option value="">All Languages</option>
+        {% for lang in available_languages %}
+        <option
+          value="{{ lang }}"
+          {% if lang == selected_language %}selected{% endif %}
+        >
+          {{ available_languages[lang] }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="filter-group" data-bs-theme="dark">
+      <label for="selected_country">Choose a Country:</label>
+      <select class="form-select" name="country" id="selected_country">
+        <option value="">All Countries</option>
+        {% for coun in available_countries %}
+        <option
+          value="{{ coun }}"
+          {% if coun == selected_country %}selected{% endif %}
+        >
+          {{ available_countries[coun] }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="filter-actions">
+      <button class="btn btn-primary" type="submit">Apply Filters</button>
+      <a class="btn btn-outline-secondary" href="{{ url_for('get_details', imdb_id=movie.imdb_id) }}">Reset Filters</a>
+    </div>  
+  </form>
+  <div class="container text-center">
+    <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-4">
+      {% for movie in recommendations %}
+      <div class="col">
+        {% include "movie_card.html" %}
+      </div>
+      {% else %}
+      <div class="col">No movies found.</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
