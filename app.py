@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, abort, url_for
+from flask import Flask, render_template, request, abort, url_for, jsonify
 import os
 from dotenv import load_dotenv
 from sqlalchemy.engine import URL
@@ -194,6 +194,12 @@ def get_countries_name():
 			full_name_countries[country] = country
 	return full_name_countries
 
+def autocomplete_search(query):
+	if len(query.strip()) >= 2:
+		result = jsonify([search_movies(query,limit=5)])
+	else:
+		result = jsonify([])
+	return result
 
 
 @flask_app_object.route("/")
@@ -207,6 +213,18 @@ def search():
 	query = (request.args.get("query") or "").strip()
 	results = search_movies(query) if query else []
 	return render_template("search.html", search_query=query, search_results=results)
+
+@flask_app_object.route("/api/search")
+def autocomplete_search():
+	query = (request.args.get("query") or "").strip()
+	if len(query) >= 2:
+		sqlalchemy_rows = search_movies(query,limit=5)
+		dict_list = [dict(row._mapping) for row in sqlalchemy_rows]
+		result = jsonify(dict_list)
+		
+	else:
+		result = jsonify([])
+	return result
 
 @flask_app_object.route("/movie/<imdb_id>")
 def get_details(imdb_id: str):
