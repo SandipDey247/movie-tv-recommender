@@ -86,9 +86,9 @@ endblock %} {% block content %}
     keyword.keyword_name }} </span> {% endfor %} {% else %} No keywords available. {% endif %}
   </p>
 </section>
-<section class="recommendation-section">
+<section class="recommendation-section" id="recommendation">
   <h2>Similar Movies</h2>
-  <form class="recommendation-filters" action="{{ url_for('get_details', imdb_id=movie.imdb_id) }}" method="get">
+  <form class="recommendation-filters" action="{{ url_for('get_details', imdb_id=movie.imdb_id, _anchor='recommendation') }}" method="get">
     <div class="filter-group" data-bs-theme="dark">
       <label for="selected_language">Choose a Language:</label>
       <select class="form-select" name="language" id="selected_language">
@@ -119,7 +119,7 @@ endblock %} {% block content %}
     </div>
     <div class="filter-actions">
       <button class="btn btn-primary" type="submit">Apply Filters</button>
-      <a class="btn btn-outline-secondary" href="{{ url_for('get_details', imdb_id=movie.imdb_id) }}">Reset Filters</a>
+      <a class="btn btn-outline-secondary" href="{{ url_for('get_details', imdb_id=movie.imdb_id, _anchor='recommendation') }}">Reset Filters</a>
     </div>  
   </form>
   {% if recommendations %}
@@ -136,7 +136,7 @@ endblock %} {% block content %}
     <div class="empty-state">
       <h2>No recommendations found</h2>
       <p>Try selecting a different language or country or reset your filters.</p>
-      <a class="btn btn-primary" href="{{ url_for('get_details', imdb_id=movie.imdb_id) }}">Reset Filters</a>
+      <a class="btn btn-primary" href="{{ url_for('get_details', imdb_id=movie.imdb_id, _anchor='recommendation') }}">Reset Filters</a>
     </div>
   {% endif %}
 </section>
