@@ -1,25 +1,20 @@
 <div class="card h-100">
-        {% if movie.poster_path %}
-        <img
-          src="https://image.tmdb.org/t/p/w342{{ movie.poster_path }}"
-          class="card-img-top"
-          alt="{{ movie.primary_title }} poster"
-          loading="lazy"
-        />
-        {% else %}
-        <div
-          class="poster-placeholder"
-        >
-          No Poster Available
+    {% if movie.poster_path %}
+        <img src="https://image.tmdb.org/t/p/w342{{ movie.poster_path }}"
+             class="card-img-top"
+             alt="{{ movie.primary_title }} poster"
+             loading="lazy" />
+    {% else %}
+        <div class="poster-placeholder">No Poster Available</div>
+    {% endif %}
+    <div class="card-body d-flex flex-column">
+        <h5 class="card-title">{{ movie.primary_title }}</h5>
+        <div class="card-text">
+            <p>Released: {{ movie.release_year }}</p>
+            <p>IMDb: {{ movie.imdb_rating }} / 10</p>
+            <p>{{ "{:,}".format(movie.imdb_votes) }} votes</p>
         </div>
-        {% endif %}
-        <div class="card-body d-flex flex-column">
-          <h5 class="card-title">{{ movie.primary_title }}</h5>
-          <div class="card-text">
-             <p>Released: {{ movie.release_year }}</p>
-             <p>IMDb: {{ movie.imdb_rating }} / 10</p> 
-             <p> {{ "{:,}".format(movie.imdb_votes) }} votes</p>
-          </div>
-          <a href="{{ url_for('get_details', imdb_id=movie.imdb_id) }}" class="btn btn-primary mt-auto">View Details</a>
-        </div>
-      </div>
+        <a href="{{ url_for('get_details', imdb_id=movie.imdb_id) }}"
+           class="btn btn-primary mt-auto">View Details</a>
+    </div>
+</div>

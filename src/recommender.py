@@ -54,7 +54,6 @@ class Recommender:
 
     def get_movies(self):
         return pd.read_csv(INPUT_FILE)
-        
 
     def load_and_build_matrix(self):
         metadata = self.metadata_creation()
@@ -192,13 +191,7 @@ class Recommender:
                         break
         return title_index
 
-    def calculate_score(
-        self,
-        score,
-        index,
-        language=None,
-        country=None
-    ):
+    def calculate_score(self, score, index, language=None, country=None):
         flatten_score = score.flatten()
         collection_id = self.get_collection_id(index)
         if pd.notna(collection_id):
@@ -210,17 +203,17 @@ class Recommender:
         flatten_score[lesser_threshold_index] = -1
 
         flatten_score[index] = -1
-        
+
         if language is not None and language.strip():
-            language_mask = (self.movies["original_language"] == language.lower().strip())
+            language_mask = self.movies["original_language"] == language.lower().strip()
             flatten_score[~language_mask] = -1
-            
+
         if country is not None and country.strip():
-            country_mask = (self.movies["origin_country"].fillna("").astype(str).str.strip()).str.contains(country.strip().upper(), regex=False)
+            country_mask = (
+                self.movies["origin_country"].fillna("").astype(str).str.strip()
+            ).str.contains(country.strip().upper(), regex=False)
             flatten_score[~country_mask] = -1
-                
-            
-        
+
         sorted_indices = flatten_score.argsort()[::-1]
         positive_mask = flatten_score[sorted_indices] > 0
         top_scores_index = sorted_indices[positive_mask][:TOP_N]
@@ -249,5 +242,15 @@ if __name__ == "__main__":
     # while True:
     # index = rec.get_title_index()
     results = rec.recommend("tt1375666", language="hi")
-    print(results[["original_title", "original_language", "origin_country", "ranking_score", "imdb_votes",]])
+    print(
+        results[
+            [
+                "original_title",
+                "original_language",
+                "origin_country",
+                "ranking_score",
+                "imdb_votes",
+            ]
+        ]
+    )
     print(len(results))

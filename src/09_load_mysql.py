@@ -75,12 +75,12 @@ MOVIE_COLUMNS = [
 
 def prepare_lookup_table(movie, column, separator, output_column, regex=False):
     df = (
-       movie[column]
-       .str.split(separator, regex=regex)
-       .explode()
-       .str.strip()
-       .dropna()
-       .drop_duplicates()
+        movie[column]
+        .str.split(separator, regex=regex)
+        .explode()
+        .str.strip()
+        .dropna()
+        .drop_duplicates()
     )
     return df.to_frame(name=output_column)
 
@@ -92,7 +92,7 @@ def prepare_junction_table(movie, column, separator, rename_column=None, regex=F
     df[column] = df[column].str.strip()
     df = df.dropna().drop_duplicates()
     if rename_column:
-       df = df.rename(columns={column: rename_column})
+        df = df.rename(columns={column: rename_column})
     return df
 
 
@@ -128,7 +128,7 @@ def prepare_movies(movie):
     df = movie[MOVIE_COLUMNS].copy()
     float_list = ["tmdb_id", "runtime_mins", "budget", "revenue", "collection_id"]
     for float_item in float_list:
-       df[float_item] = df[float_item].astype("Int64")
+        df[float_item] = df[float_item].astype("Int64")
     return df
 
 
@@ -137,15 +137,21 @@ def check_accent(word):
     result = ""
 
     for char in normalized:
-       if unicodedata.combining(char) == 0:
-          result += char
+        if unicodedata.combining(char) == 0:
+            result += char
 
     return result
 
 
-genres_df = prepare_lookup_table(movie=movies, column="genres", separator=",", output_column="genre_name")
-keywords_df = prepare_lookup_table(movie=movies, column="keywords_name", separator="|", output_column="keyword_name")
-countries_df = prepare_lookup_table(movie=movies, column="origin_country", separator="|", output_column="country_code")
+genres_df = prepare_lookup_table(
+    movie=movies, column="genres", separator=",", output_column="genre_name"
+)
+keywords_df = prepare_lookup_table(
+    movie=movies, column="keywords_name", separator="|", output_column="keyword_name"
+)
+countries_df = prepare_lookup_table(
+    movie=movies, column="origin_country", separator="|", output_column="country_code"
+)
 production_companies_df = prepare_lookup_table(
     movie=movies,
     column="production_companies",
@@ -153,7 +159,9 @@ production_companies_df = prepare_lookup_table(
     output_column="company_name",
 )
 movie_genres_df = prepare_junction_table(movie=movies, column="genres", separator=",")
-movie_keywords_df = prepare_junction_table(movie=movies, column="keywords_name", separator="|")
+movie_keywords_df = prepare_junction_table(
+    movie=movies, column="keywords_name", separator="|"
+)
 movie_countries_df = prepare_junction_table(
     movie=movies, column="origin_country", separator="|", rename_column="country_code"
 )
@@ -204,12 +212,12 @@ MAX_STRING_LENGTH_COLUMNS = {
     "production_companies": ["company_name"],
     "persons": ["person_name", "person_id"],
     "movies": [
-       "imdb_id",
-       "primary_title",
-       "original_title",
-       "original_language",
-       "poster_path",
-       "backdrop_path",
+        "imdb_id",
+        "primary_title",
+        "original_title",
+        "original_language",
+        "poster_path",
+        "backdrop_path",
     ],
     "movie_countries": ["country_code"],
     "movie_companies": ["company_name"],
@@ -242,21 +250,21 @@ def verify_dataframe(df, table_name):
 
 def verify_empty_string(df, table_name, columns):
     for column in columns:
-       empty_count = (df[column] == "").sum()
-       print(f"{table_name} empty string values in {column}: {empty_count}.")
+        empty_count = (df[column] == "").sum()
+        print(f"{table_name} empty string values in {column}: {empty_count}.")
 
 
 def verify_max_string_length(df, table_name, columns):
     for column in columns:
-       max_length = df[column].str.len().max()
-       print(f"{table_name} max length of {column} is {max_length}.")
+        max_length = df[column].str.len().max()
+        print(f"{table_name} max length of {column} is {max_length}.")
 
 
 def verify_min_string_length(df, table_name, columns):
     for column in columns:
-       min_length = df[column].str.len().min()
-       print(f"{table_name} min length of {column} is {min_length}.")
-       
+        min_length = df[column].str.len().min()
+        print(f"{table_name} min length of {column} is {min_length}.")
+
 
 def verify_case_accent(df, table_name, columns):
     for column in columns:
@@ -265,10 +273,10 @@ def verify_case_accent(df, table_name, columns):
         case_count = df[column].str.lower().nunique()
 
         accent_count = df[column].apply(check_accent).nunique()
-        
+
         if original_count != case_count:
             print(f"{table_name}: {column} has case-related collisions")
-        
+
         if case_count != accent_count:
             print(f"{table_name}: {column} has accent-related collisions")
 
@@ -282,62 +290,63 @@ for table, dataframe in TABLE_LIST.items():
     case_accent_string_columns = CASE_ACCENT_COLUMNS.get(table)
 
     if empty_string_column is not None:
-       verify_empty_string(dataframe, table, empty_string_column)
+        verify_empty_string(dataframe, table, empty_string_column)
 
     if max_string_columns is not None:
-       verify_max_string_length(dataframe, table, max_string_columns)
+        verify_max_string_length(dataframe, table, max_string_columns)
 
     if min_string_columns is not None:
-       verify_min_string_length(dataframe, table, min_string_columns)
-       
+        verify_min_string_length(dataframe, table, min_string_columns)
+
     if case_accent_string_columns is not None:
         verify_case_accent(dataframe, table, case_accent_string_columns)
 
 
-
 def insert_table(df_name, table_name, chunksize=None):
     with engine.begin() as conn:
-       count_query = f"select count(*) from {table_name};"
-       before_count = conn.execute(text(count_query)).scalar()
-       print(f"{table_name} row count before insert is: {before_count}")
-       if before_count == 0:
-          df_name.to_sql(
-             name=table_name,
-             con=conn,
-             if_exists="append",
-             index=False,
-             chunksize=chunksize,
-          )
-          after_count = conn.execute(text(count_query)).scalar()
-          if after_count == len(df_name):
-             print(f"{table_name} row count after insert is: {after_count}")
-          else:
-             raise ValueError("Row count not matched")
-       else:
-          print(f"Skipped {table_name}: already contains {before_count} rows.")
+        count_query = f"select count(*) from {table_name};"
+        before_count = conn.execute(text(count_query)).scalar()
+        print(f"{table_name} row count before insert is: {before_count}")
+        if before_count == 0:
+            df_name.to_sql(
+                name=table_name,
+                con=conn,
+                if_exists="append",
+                index=False,
+                chunksize=chunksize,
+            )
+            after_count = conn.execute(text(count_query)).scalar()
+            if after_count == len(df_name):
+                print(f"{table_name} row count after insert is: {after_count}")
+            else:
+                raise ValueError("Row count not matched")
+        else:
+            print(f"Skipped {table_name}: already contains {before_count} rows.")
 
 
 def verify_foreign_keys(child_df, child_column, parent_table, parent_column):
     with engine.begin() as conn:
-       parent_db = pd.read_sql(f"select {parent_column} from {parent_table};", conn)
-       parent_db_set = set(parent_db[parent_column])
-       missing_set = set(child_df[child_column].dropna()) - parent_db_set
-       print(f"Missing {child_column}: {len(missing_set)}")
-       return missing_set
+        parent_db = pd.read_sql(f"select {parent_column} from {parent_table};", conn)
+        parent_db_set = set(parent_db[parent_column])
+        missing_set = set(child_df[child_column].dropna()) - parent_db_set
+        print(f"Missing {child_column}: {len(missing_set)}")
+        return missing_set
 
 
 def map_lookup_ids(child_df, child_column, parent_table, parent_column, id_column):
     with engine.begin() as conn:
-       parent_db = pd.read_sql(
-          f"select {parent_column}, {id_column} from {parent_table};", conn
-       )
-       child_df = child_df.merge(parent_db, left_on=child_column, right_on=parent_column, how="left")
-       missing_count = child_df[id_column].isna().sum()
-       if missing_count == 0:
-          print(f"Missing values in {id_column} are {missing_count}.")
-       else:
-          raise ValueError(f"{missing_count} missing IDs in {id_column}")
-       return child_df
+        parent_db = pd.read_sql(
+            f"select {parent_column}, {id_column} from {parent_table};", conn
+        )
+        child_df = child_df.merge(
+            parent_db, left_on=child_column, right_on=parent_column, how="left"
+        )
+        missing_count = child_df[id_column].isna().sum()
+        if missing_count == 0:
+            print(f"Missing values in {id_column} are {missing_count}.")
+        else:
+            raise ValueError(f"{missing_count} missing IDs in {id_column}")
+        return child_df
 
 
 DIRECT_LOAD_TABLES = {
@@ -367,7 +376,10 @@ else:
     raise ValueError("There is one or more missing values")
 
 missing_movie_ids_set = verify_foreign_keys(
-    child_df=movie_person_df, child_column="imdb_id", parent_table="movies", parent_column="imdb_id"
+    child_df=movie_person_df,
+    child_column="imdb_id",
+    parent_table="movies",
+    parent_column="imdb_id",
 )
 
 missing_person_ids_set = verify_foreign_keys(
@@ -379,24 +391,30 @@ missing_person_ids_set = verify_foreign_keys(
 
 if missing_movie_ids_set:
     raise ValueError(
-       "movie_person_df contains IDs that do not exist in the movies table."
+        "movie_person_df contains IDs that do not exist in the movies table."
     )
 missing_person_mask = movie_person_df["person_id"].isin(missing_person_ids_set)
 final_movie_person_df = movie_person_df[~missing_person_mask]
-insert_table(
-    df_name=final_movie_person_df, table_name="movie_persons", chunksize=5000
-)
+insert_table(df_name=final_movie_person_df, table_name="movie_persons", chunksize=5000)
 
 missing_country_ids_set = verify_foreign_keys(
-    child_df=movie_countries_df, child_column="country_code", parent_table="countries", parent_column="country_code"
+    child_df=movie_countries_df,
+    child_column="country_code",
+    parent_table="countries",
+    parent_column="country_code",
 )
 
 missing_movies_ids_set = verify_foreign_keys(
-    child_df=movie_countries_df, child_column="imdb_id", parent_table="movies", parent_column="imdb_id"
+    child_df=movie_countries_df,
+    child_column="imdb_id",
+    parent_table="movies",
+    parent_column="imdb_id",
 )
 
 if missing_country_ids_set or missing_movies_ids_set:
-    raise ValueError("movie_countries_df contains IDs that do not exist in the movies or countries tables.")
+    raise ValueError(
+        "movie_countries_df contains IDs that do not exist in the movies or countries tables."
+    )
 
 insert_table(
     df_name=movie_countries_df,
@@ -469,4 +487,3 @@ insert_table(
     table_name="movie_companies",
     chunksize=5000,
 )
-
