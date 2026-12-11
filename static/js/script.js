@@ -8,6 +8,11 @@ forms.forEach(function (form) {
   let requestId = 0;
   const result_container = form.querySelector(".autocomplete-results");
   const search_input = form.querySelector("input");
+  const search_button = form.querySelector("button[type='submit']");
+  window.addEventListener("pageshow", function() {
+    search_button.textContent = "Search";
+    search_button.disabled = false;
+  });
   search_input.addEventListener("input", function () {
     const query = search_input.value.trim();
     // Debounce input to reduce unnecessary API requests.
@@ -102,4 +107,12 @@ forms.forEach(function (form) {
       }
     }
   });
+  form.addEventListener("submit", function(event) {
+    search_button.textContent = "Searching...";
+    search_button.disabled = true;
+    result_container.hidden = true;
+    clearTimeout(timer);
+    requestId++;
+  }
+);
 });

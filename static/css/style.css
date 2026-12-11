@@ -55,7 +55,8 @@ body {
     outline-offset: 3px;
 }
 
-.btn-primary.btn:active {
+.btn-primary.btn:active,
+.btn-primary.btn:disabled {
     background-color: #ca8a04;
     color: #10141e;
 }
