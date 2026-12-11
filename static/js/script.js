@@ -2,6 +2,20 @@
 
 const forms = document.querySelectorAll(".autocomplete-form");
 
+const recommendation_filter = document.querySelector(".recommendation-filters");
+if (recommendation_filter) {
+  const submit_button = recommendation_filter.querySelector("button[type='submit']");
+  recommendation_filter.addEventListener("submit", function (event) {
+    submit_button.textContent = "Applying Filters...";
+    submit_button.disabled = true;
+  });
+
+  window.addEventListener("pageshow", function () {
+    submit_button.textContent = "Apply Filters";
+    submit_button.disabled = false;
+  });
+}
+
 forms.forEach(function (form) {
     // Maintain separate timer and request state for each search form.
   let timer;
@@ -9,6 +23,7 @@ forms.forEach(function (form) {
   const result_container = form.querySelector(".autocomplete-results");
   const search_input = form.querySelector("input");
   const search_button = form.querySelector("button[type='submit']");
+  
   window.addEventListener("pageshow", function() {
     search_button.textContent = "Search";
     search_button.disabled = false;
