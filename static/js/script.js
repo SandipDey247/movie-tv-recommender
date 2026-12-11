@@ -16,6 +16,22 @@ if (recommendation_filter) {
   });
 }
 
+const backONTopButton = document.getElementById("back-to-top");
+window.addEventListener("scroll", function (event) {
+  if (window.scrollY > 400) {
+    backONTopButton.hidden = false;
+  } else {
+    backONTopButton.hidden = true;
+  }
+  
+});
+backONTopButton.addEventListener("click", function () {
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+});
+
 forms.forEach(function (form) {
     // Maintain separate timer and request state for each search form.
   let timer;
