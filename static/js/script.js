@@ -131,3 +131,24 @@ forms.forEach(function (form) {
   }
 );
 });
+
+function replace_broken_poster(poster) {
+  const placeholder = document.createElement("div");
+  placeholder.classList.add("poster-placeholder");
+  placeholder.textContent = "No poster Available";
+  poster.replaceWith(placeholder);
+};
+
+const poster_images = document.querySelectorAll(".movie-poster img, .card-img-top");
+
+poster_images.forEach(function (poster) {
+  if (poster.complete && poster.naturalWidth === 0) {
+    replace_broken_poster(poster);
+    return;
+  }
+
+  poster.addEventListener("error", function () {
+    replace_broken_poster(poster);
+  });
+
+});
