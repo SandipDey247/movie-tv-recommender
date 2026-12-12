@@ -10,7 +10,7 @@ PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
 INPUT_FILE = PROCESSED_DIR / "tv_shows_with_crew.csv"
 OUTPUT_FILE = PROCESSED_DIR / "tv_shows_with_cast.csv"
 
-TOP_CAST_COUNT = 5
+TOP_CAST_COUNT = 10
 CHUNK_SIZE = 500000
 
 

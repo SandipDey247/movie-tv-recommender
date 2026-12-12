@@ -13,6 +13,10 @@ PERSONS_FILE = PROCESSED_DIR / "tv_persons.csv"
 
 CHUNK_SIZE = 500000
 
+pd.set_option("display.max_columns", None)
+pd.set_option("display.max_colwidth", None)
+pd.set_option("display.width", 200)
+
 
 def load_file(filename, columns=None, dtypes=None, chunk=None):
 	return pd.read_csv(
@@ -113,6 +117,11 @@ def main():
 	print((tv_shows["writer_names"] == "").sum())
 	print((tv_shows["top_cast_names"] == "").sum())
 	print(missing_ids)
+	# print(
+	# 	tv_shows.loc[tv_shows["imdb_id"] == "tt0108778", "top_cast_names"].to_string(
+	# 		index=False
+	# 	)
+	# )
 
 	tv_shows.to_csv(OUTPUT_FILE, index=False)
 	persons.to_csv(PERSONS_FILE, index=False)
