@@ -15,6 +15,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 PROCESSED_DIR = ROOT / "data" / "processed"
 INPUT_FILE = PROCESSED_DIR / "imdb_tmdb_combined_features.csv"
 PERSONS_FILE = PROCESSED_DIR / "persons.csv"
+ALTERNATIVE_TITLES_FILE = PROCESSED_DIR / "movies_search_titles.csv"
 
 load_dotenv()
 
@@ -43,12 +44,16 @@ engine = create_engine(url)
 
 movies = pd.read_csv(INPUT_FILE)
 persons = pd.read_csv(PERSONS_FILE)
+alternative_titles = pd.read_csv(ALTERNATIVE_TITLES_FILE,keep_default_na=False)
 
 print(movies.shape)
 print(movies.columns)
 
 print(persons.shape)
 print(persons.columns)
+
+print(alternative_titles.shape)
+print(alternative_titles.columns)
 
 COLLECTION_COLUMNS = ["collection_id", "collection_name"]
 PERSON_COLUMNS = ["person_id", "person_name"]
@@ -72,6 +77,7 @@ MOVIE_COLUMNS = [
     "collection_id",
 ]
 
+TITLES_COLUMN = ["imdb_id", "alternative_title"]
 
 def prepare_lookup_table(movie, column, separator, output_column, regex=False):
     df = (
@@ -131,6 +137,10 @@ def prepare_movies(movie):
         df[float_item] = df[float_item].astype("Int64")
     return df
 
+def prepare_alternative_titles(title):
+    df = title[TITLES_COLUMN]
+    return df
+
 
 def check_accent(word):
     normalized = unicodedata.normalize("NFKD", word.lower())
@@ -146,36 +156,48 @@ def check_accent(word):
 genres_df = prepare_lookup_table(
     movie=movies, column="genres", separator=",", output_column="genre_name"
 )
+
 keywords_df = prepare_lookup_table(
     movie=movies, column="keywords_name", separator="|", output_column="keyword_name"
 )
+
 countries_df = prepare_lookup_table(
     movie=movies, column="origin_country", separator="|", output_column="country_code"
 )
+
 production_companies_df = prepare_lookup_table(
     movie=movies,
     column="production_companies",
     separator="|",
     output_column="company_name",
 )
+
 movie_genres_df = prepare_junction_table(movie=movies, column="genres", separator=",")
+
 movie_keywords_df = prepare_junction_table(
     movie=movies, column="keywords_name", separator="|"
 )
+
 movie_countries_df = prepare_junction_table(
     movie=movies, column="origin_country", separator="|", rename_column="country_code"
 )
+
 movie_companies_df = prepare_junction_table(
     movie=movies,
     column="production_companies",
     separator="|",
     rename_column="company_name",
 )
+
 movie_person_df = prepare_movie_persons(movie=movies)
+
 collection_df = prepare_collection(movie=movies)
+
 persons_df = prepare_persons(person=persons)
+
 movies_df = prepare_movies(movie=movies)
 
+alternative_titles_df = prepare_alternative_titles(title=alternative_titles)
 
 TABLE_LIST = {
     "collection": collection_df,
@@ -190,6 +212,7 @@ TABLE_LIST = {
     "movie_keywords": movie_keywords_df,
     "movie_countries": movie_countries_df,
     "movie_companies": movie_companies_df,
+    "movie_alternative_titles": alternative_titles_df,
 }
 
 EMPTY_STRING_COLUMNS = {
@@ -202,6 +225,7 @@ EMPTY_STRING_COLUMNS = {
     "movie_keywords": ["keywords_name"],
     "movie_countries": ["country_code"],
     "movie_companies": ["company_name"],
+    "movie_alternative_titles": ["alternative_title", "imdb_id"],
 }
 
 MAX_STRING_LENGTH_COLUMNS = {
@@ -221,6 +245,7 @@ MAX_STRING_LENGTH_COLUMNS = {
     ],
     "movie_countries": ["country_code"],
     "movie_companies": ["company_name"],
+    "movie_alternative_titles": ["alternative_title", "imdb_id"],
 }
 
 MIN_STRING_LENGTH_COLUMNS = {
@@ -487,3 +512,15 @@ insert_table(
     table_name="movie_companies",
     chunksize=5000,
 )
+
+alternative_titles_missing_set = verify_foreign_keys(
+    child_df=alternative_titles_df,
+    child_column="imdb_id",
+    parent_table="movies",
+    parent_column="imdb_id",
+)
+
+if not alternative_titles_missing_set:
+    insert_table(df_name=alternative_titles_df, table_name="movie_alternative_titles", chunksize=5000)
+else:
+    raise ValueError("alternative_titles contains missing IMDb IDs.")

@@ -64,8 +64,11 @@ def search_movies(query: str, limit: int = 20):
     with engine.begin() as conn:
         result = conn.execute(
             text(
-                "select imdb_id, primary_title, release_year, imdb_rating, imdb_votes, poster_path from movies"
-                " where lower(primary_title) like :pattern escape '!'  order by imdb_votes desc limit :limit;"
+                "select imdb_id, primary_title, release_year, imdb_rating, imdb_votes, poster_path from movies where"
+                " lower(primary_title) like :pattern escape '!' or lower(original_title) like :pattern escape '!' or"
+                " exists (select 1  from movie_alternative_titles where movies.imdb_id ="
+                " movie_alternative_titles.imdb_id and alternative_title collate utf8mb4_0900_ai_ci like :pattern "
+                "escape '!')  order by imdb_votes desc limit :limit;"
             ),
             {"pattern": pattern, "limit": limit},
         ).fetchall()
