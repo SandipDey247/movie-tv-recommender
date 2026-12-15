@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% block title %}{{ tv.primary_title }}{% endblock %}
+{% block content %}
+<section class="movie-hero"
+    {% if tv.backdrop_path %} style="background-image: linear-gradient(rgba(16, 20, 30, 0.8),rgba(16, 20, 30, 0.8)),url('https://image.tmdb.org/t/p/w1280{{ tv.backdrop_path }}');" {% endif %}>
+    <div class="movie-poster">
+        {% if tv.poster_path %}
+            <img src="https://image.tmdb.org/t/p/w342{{ tv.poster_path }}"
+                    alt="{{ tv.primary_title }}" />
+        {% else %}
+            <div class="poster-placeholder">No Poster Available.</div>
+        {% endif %}
+    </div>
+    <div class="movie-info">
+        <h1>{{ tv.primary_title }}</h1>
+        <p><strong>Release Year:</strong> {{ tv.release_year }}</p>
+        <p><strong>End Year:</strong> {{ tv.end_year if tv.end_year else "Not Specified" }}</p>
+        <p><strong>Number of Seasons:</strong> {{ tv.number_of_seasons if tv.number_of_seasons else "Not Specified" }}</p>
+        <p><strong>Status:</strong> {{ tv.status if tv.status else "Not Specified" }}</p>
+        <p><strong>Type:</strong> {{ tv.title_type if tv.title_type else "Not Specified" }}</p>
+        <p><strong>IMDb Rating:</strong> <span class="movie-rating">{{ tv.imdb_rating }} / 10</span></p>
+        <p><strong>Votes:</strong> {{ "{:,}".format(tv.imdb_votes) }}</p>
+        <p><strong>Runtime:</strong> {% if tv.runtime_mins %} {{ tv.runtime_mins }} minutes {% else %} Not specified. {% endif %}</p>
+        <p>
+            <strong>Genres:</strong>
+            {% if genres %} {% for genre in genres %} <span class="genre-keyword-tag"> {{ genre.genre_name }} </span> {% endfor %} {% else %} No genres available. {% endif
+            %}
+        </p>
+        <p>
+            <strong>Original Language:</strong> {{
+            available_languages.get(tv.original_language , "Language not specified.")
+            }}
+        </p>
+        <div class="movie-overview">
+            <h2>Overview:</h2>
+            <p>{% if tv.overview %} {{ tv.overview }} {% else %} No overview available. {% endif %}</p>
+        </div>
+    </div>
+</section>
+<section class="movie-metadata">
+  <h2>TV Information</h2>
+  <div class="metadata-grid">
+    <p>
+        <strong>Creators:</strong>
+        {% if creators %}
+          {% for creator in creators %}
+            {{ creator.creator_name }}
+            {% if not loop.last %}, {% endif %}
+          {% endfor %}
+        {%else %}
+          No Creator available.
+        {% endif %}
+      </p>
+
+    <p>
+    <strong>Director:</strong>
+    {% if directors %}
+        {% for director in directors %}
+        {{ director.person_name }}
+        {% if not loop.last %}, {% endif %}
+        {% endfor %}
+    {%else %}
+        No directors available.
+    {% endif %}
+    </p>
+    <p>
+        <strong>Writer:</strong>
+        {% if writers %}
+            {% for writer in writers %}
+            {{writer.person_name }}
+            {% if not loop.last %}, {% endif %}
+            {% endfor %}
+        {% else%}
+            No writers available.
+        {% endif %}
+    </p>
+    <p>
+        <strong>Actors:</strong>
+        {% if actors %}
+            {% for actor in actors %}
+            {{actor.person_name }}
+            {% if not loop.last %}, {% endif %}
+            {% endfor %}
+        {% else%}
+            No actors available.
+        {% endif %}
+    </p>
+    <p>
+        <strong>Networks:</strong>
+        {% if networks %}
+          {% for network in networks %}
+            {{ network.network_name }}
+            {% if not loop.last %}, {% endif %}
+          {%endfor %}
+        {% else %}
+          No Networks available.
+        {% endif %}
+    </p>
+    <p>
+        <strong>Production Companies:</strong>
+        {% if companies %}
+          {% for company in companies %}
+            {{ company.company_name }}
+            {% if not loop.last %}, {% endif %}
+          {%endfor %}
+        {% else %}
+          No production companies available.
+        {% endif %}
+    </p>
+      <p>
+        <strong>Countries of Origin:</strong>
+        {% if countries %}
+          {% for country in countries %}
+            {{ available_countries.get(country.country_code, country.country_code) }}
+            {% if not loop.last %}, {% endif %}
+          {% endfor %}
+        {%else %}
+          No countries available.
+        {% endif %}
+      </p>
+  </div>
+    <p class="movie-keywords">
+    <strong>Keywords:</strong>
+    {% if keywords %}
+    {% for keyword in keywords %}
+        <span class="genre-keyword-tag">{{keyword.keyword_name }} </span>
+    {% endfor %}
+    {% else %} No keywords available. {% endif %}
+    </p>
+</section>
+
+<section class="recommendation-section" id="recommendation">
+  <h2>Similar TV Series</h2>
+  <form class="recommendation-filters"
+        action="{{ url_for('tv_details', imdb_id=tv.imdb_id, _anchor='recommendation') }}"
+        method="get">
+      <div class="filter-group" data-bs-theme="dark">
+          <label for="selected_language">Choose a Language:</label>
+          <select class="form-select" name="language" id="selected_language">
+              <option value="">All Languages</option>
+              {% for lang in available_languages %}
+                  <option value="{{ lang }}"
+                          {% if lang == selected_language %}selected{% endif %}>
+                      {{ available_languages[lang] }}
+                  </option>
+              {% endfor %}
+          </select>
+      </div>
+      <div class="filter-group" data-bs-theme="dark">
+          <label for="selected_country">Choose a Country:</label>
+          <select class="form-select" name="country" id="selected_country">
+              <option value="">All Countries</option>
+              {% for coun in available_countries %}
+                  <option value="{{ coun }}"
+                          {% if coun == selected_country %}selected{% endif %}>
+                      {{ available_countries[coun] }}
+                  </option>
+              {% endfor %}
+          </select>
+      </div>
+      <div class="filter-actions">
+          <button class="btn btn-primary" type="submit">Apply Filters</button>
+          <a class="btn btn-outline-secondary"
+              href="{{ url_for('tv_details', imdb_id=tv.imdb_id, _anchor='recommendation') }}">Reset Filters</a>
+      </div>
+  </form>
+  {% if recommendations %}
+      <div class="container text-center">
+          <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-4">
+              {% for tv in recommendations %}
+                  <div class="col">{% include "tv_card.html" %}</div>
+              {% endfor %}
+          </div>
+      </div>
+  {% else %}
+      <div class="empty-state">
+          <h2>No recommendations found</h2>
+          <p>Try selecting a different language or country or reset your filters.</p>
+          <a class="btn btn-primary"
+              href="{{ url_for('tv_details', imdb_id=tv.imdb_id, _anchor='recommendation') }}">Reset Filters</a>
+      </div>
+  {% endif %}
+</section>
+{% endblock %}

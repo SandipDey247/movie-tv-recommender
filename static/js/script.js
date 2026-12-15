@@ -70,11 +70,13 @@ forms.forEach(function (form) {
             resultContainer.hidden = true;
           } else {
             resultContainer.hidden = false;
-            data.forEach(function (movie) {
+            data.forEach(function (media) {
+              const mediaLabel = media.media_type === "movie" ? "Movie" : "TV Series";
               const suggestion = document.createElement("a");
               suggestion.textContent =
-                movie.primary_title + " (" + movie.release_year + ")";
-              suggestion.href = "/movie/" + movie.imdb_id;
+               media.primary_title + " (" + media.release_year + ")" + " " + mediaLabel;
+              const path = media.media_type === "movie" ? "/movie/" : "/tv/";
+              suggestion.href = path + media.imdb_id;
               suggestion.classList.add("autocomplete-item");
               resultContainer.appendChild(suggestion);
             });

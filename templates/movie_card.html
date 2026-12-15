@@ -14,7 +14,7 @@
             <p>IMDb: {{ movie.imdb_rating }} / 10</p>
             <p>{{ "{:,}".format(movie.imdb_votes) }} votes</p>
         </div>
-        <a href="{{ url_for('get_details', imdb_id=movie.imdb_id) }}"
+        <a href="{{ url_for('movie_details', imdb_id=movie.imdb_id) }}"
            class="btn btn-primary mt-auto">View Details</a>
     </div>
 </div>

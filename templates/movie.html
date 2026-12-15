@@ -105,21 +105,21 @@
             {{ collection.collection_name }}
           {% else %} Not part of a collection. {% endif %}
       </p>
-</div>
-  <p class="movie-keywords">
-  <strong>Keywords:</strong>
-  {% if keywords %}
-  {% for keyword in keywords %}
-    <span class="genre-keyword-tag">{{keyword.keyword_name }} </span>
-  {% endfor %}
-  {% else %} No keywords available. {% endif %}
-  </p>
+    </div>
+    <p class="movie-keywords">
+    <strong>Keywords:</strong>
+    {% if keywords %}
+    {% for keyword in keywords %}
+      <span class="genre-keyword-tag">{{keyword.keyword_name }} </span>
+    {% endfor %}
+    {% else %} No keywords available. {% endif %}
+    </p>
 </section>
 
 <section class="recommendation-section" id="recommendation">
   <h2>Similar Movies</h2>
   <form class="recommendation-filters"
-        action="{{ url_for('get_details', imdb_id=movie.imdb_id, _anchor='recommendation') }}"
+        action="{{ url_for('movie_details', imdb_id=movie.imdb_id, _anchor='recommendation') }}"
         method="get">
       <div class="filter-group" data-bs-theme="dark">
           <label for="selected_language">Choose a Language:</label>
@@ -148,7 +148,7 @@
       <div class="filter-actions">
           <button class="btn btn-primary" type="submit">Apply Filters</button>
           <a class="btn btn-outline-secondary"
-              href="{{ url_for('get_details', imdb_id=movie.imdb_id, _anchor='recommendation') }}">Reset Filters</a>
+              href="{{ url_for('movie_details', imdb_id=movie.imdb_id, _anchor='recommendation') }}">Reset Filters</a>
       </div>
   </form>
   {% if recommendations %}
@@ -164,7 +164,7 @@
           <h2>No recommendations found</h2>
           <p>Try selecting a different language or country or reset your filters.</p>
           <a class="btn btn-primary"
-              href="{{ url_for('get_details', imdb_id=movie.imdb_id, _anchor='recommendation') }}">Reset Filters</a>
+              href="{{ url_for('movie_details', imdb_id=movie.imdb_id, _anchor='recommendation') }}">Reset Filters</a>
       </div>
   {% endif %}
 </section>

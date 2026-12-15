@@ -76,6 +76,7 @@ def main():
 
 	print(tv_shows["title_type"].value_counts())
 	print(tv_shows["imdb_votes"].min())
+	
 
 	tv_shows.to_csv(OUTPUT_FILE, index=False)
 

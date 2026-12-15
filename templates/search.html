@@ -5,17 +5,23 @@
         <div class="container">
             <h1>Search Results</h1>
             <h2>Results for “{{ search_query }}”</h2>
-            <p class="search-count">Showing {{ search_results | length }} movies</p>
+            <p class="search-count">Showing {{ search_results | length }} titles</p>
             {% if search_results %}
                 <div class="text-center row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-4">
-                    {% for movie in search_results %}
-                        <div class="col">{% include "movie_card.html" %}</div>
+                    {% for media in search_results %}
+                        {% if media.media_type == "movie" %}
+                            {% set movie = media %}
+                            <div class="col">{% include "movie_card.html" %}</div>
+                        {% else %} 
+                            {% set tv = media %}
+                            <div class="col">{% include "tv_card.html" %}</div>
+                        {% endif %}                        
                     {% endfor %}
                 </div>
             {% else %}
                 <div class="empty-state">
-                    <h2>No movies found.</h2>
-                    <p>Try a different movie title or check your spelling</p>
+                    <h2>No titles found.</h2>
+                    <p>Try a different title or check your spelling</p>
                     <a class="btn btn-primary" href="{{ url_for('homepage') }}">Back to Home</a>
                 </div>
             {% endif %}

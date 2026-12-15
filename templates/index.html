@@ -21,18 +21,39 @@
             <button class="btn btn-primary" type="submit">Search</button>
             <div class="autocomplete-results" hidden></div>
         </form>
-        <p class="movie-count">Explore {{ "{:,}".format(total_movies) }} movies</p>
+        <p class="movie-count">Explore {{ "{:,}".format(total_movies) }} Movies &amp; {{ "{:,}".format(total_series) }} TV Series</p>
+       
+
     </section>
     <section class="popular-section">
         <div class="container text-start">
-            <h2>Top 10 Most Voted Movies</h2>
-            <p>With minimum 1000 votes</p>
+            <h2>Top 10 Most Popular Movies</h2>
+            <p>Most Voted</p>
             <div class="text-center row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-4">
                 {% for movie in top_movies %}
                     <div class="col">{% include "movie_card.html" %}</div>
                 {% else %}
-                    <div class="col">No movies found.</div>
+                    <div class="col">No Movies Found.</div>
                 {% endfor %}
+            </div>
+            <div class="text-center mt-4">
+                <a class="btn btn-primary" href="{{ url_for('movies') }}">See More</a>
+            </div>
+        </div>
+    </section>
+    <section class="popular-section">
+        <div class="container text-start">
+            <h2>Top 10 Most Popular TV SERIES</h2>
+            <p>Most Voted</p>
+            <div class="text-center row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-4">
+                {% for tv in top_tv_series %}
+                    <div class="col">{% include "tv_card.html" %}</div>
+                {% else %}
+                    <div class="col">No TV Series Found.</div>
+                {% endfor %}
+            </div>
+             <div class="text-center mt-4">
+                <a class="btn btn-primary" href="{{ url_for('tv_series') }}">See More</a>
             </div>
         </div>
     </section>

@@ -44,7 +44,7 @@ engine = create_engine(url)
 
 movies = pd.read_csv(INPUT_FILE)
 persons = pd.read_csv(PERSONS_FILE)
-alternative_titles = pd.read_csv(ALTERNATIVE_TITLES_FILE,keep_default_na=False)
+alternative_titles = pd.read_csv(ALTERNATIVE_TITLES_FILE, keep_default_na=False)
 
 print(movies.shape)
 print(movies.columns)
@@ -78,6 +78,7 @@ MOVIE_COLUMNS = [
 ]
 
 TITLES_COLUMN = ["imdb_id", "alternative_title"]
+
 
 def prepare_lookup_table(movie, column, separator, output_column, regex=False):
     df = (
@@ -136,6 +137,7 @@ def prepare_movies(movie):
     for float_item in float_list:
         df[float_item] = df[float_item].astype("Int64")
     return df
+
 
 def prepare_alternative_titles(title):
     df = title[TITLES_COLUMN]
@@ -420,6 +422,7 @@ if missing_movie_ids_set:
     )
 missing_person_mask = movie_person_df["person_id"].isin(missing_person_ids_set)
 final_movie_person_df = movie_person_df[~missing_person_mask]
+print(f"Rows removed: {missing_person_mask.sum()}")
 insert_table(df_name=final_movie_person_df, table_name="movie_persons", chunksize=5000)
 
 missing_country_ids_set = verify_foreign_keys(
@@ -455,6 +458,9 @@ mapped_movie_genres_df = map_lookup_ids(
     id_column="genre_id",
 )
 final_movie_genres_df = mapped_movie_genres_df[["imdb_id", "genre_id"]]
+
+print(final_movie_genres_df.duplicated(subset=["imdb_id", "genre_id"]).sum())
+
 missing_movie_ids = verify_foreign_keys(
     child_df=final_movie_genres_df,
     child_column="imdb_id",
@@ -521,6 +527,10 @@ alternative_titles_missing_set = verify_foreign_keys(
 )
 
 if not alternative_titles_missing_set:
-    insert_table(df_name=alternative_titles_df, table_name="movie_alternative_titles", chunksize=5000)
+    insert_table(
+        df_name=alternative_titles_df,
+        table_name="movie_alternative_titles",
+        chunksize=5000,
+    )
 else:
     raise ValueError("alternative_titles contains missing IMDb IDs.")

@@ -14,13 +14,13 @@ NAME_SEP = " | "
 TOKEN_SEP = " "
 
 INT_COLUMNS = [
-    "tmdb_id",
-    "release_year",
-    "end_year",
-    "runtime_mins",
-    "imdb_votes",
-    "number_of_seasons",
-    "number_of_episodes",
+	"tmdb_id",
+	"release_year",
+	"end_year",
+	"runtime_mins",
+	"imdb_votes",
+	"number_of_seasons",
+	"number_of_episodes",
 ]
 
 pd.set_option("display.max_columns", None)
@@ -103,13 +103,17 @@ def main():
 	processed_df.to_csv(OUTPUT_FILE, index=False)
 	print("file saved successfully")
 
-	df = pd.read_csv(OUTPUT_FILE, keep_default_na=False, na_values=[""], dtype={col: "Int64" for col in INT_COLUMNS})
-	
-	
+	df = pd.read_csv(
+		OUTPUT_FILE,
+		keep_default_na=False,
+		na_values=[""],
+		dtype={col: "Int64" for col in INT_COLUMNS},
+	)
+
 	df_validation(df, "COMBINED_IMDB_TMDB")
-	
-	print(df.loc[df['imdb_id'] == "tt0903747"])
-	
+
+	print(df.loc[df["imdb_id"] == "tt0903747"])
+	print(df[["number_of_seasons", "number_of_episodes"]].max())
 
 if __name__ == "__main__":
 	main()
