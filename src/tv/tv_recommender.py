@@ -27,7 +27,7 @@ FIELD_WEIGHTS = {
     "directors_clean": 0.4,
     "writers_clean": 0.6,
     "actors_clean": 0.8,
-	"creators_clean": 0.8,
+    "creators_clean": 0.8,
     "keywords_clean": 1.2,
     "overview_clean": 0.8,
 }
@@ -134,8 +134,6 @@ class TVRecommender:
         threshold_votes = min(max(VOTE_FLOOR, votes * VOTE_RATIO), VOTE_CAP)
         return threshold_votes
 
-    
-
     def get_similarities(self, index):
         show_vector = self.matrix[index]
 
@@ -161,7 +159,9 @@ class TVRecommender:
                 )
                 if title == "esc":
                     return None
-                matches = self.tv_shows[self.tv_shows["primary_title"].str.lower() == title]
+                matches = self.tv_shows[
+                    self.tv_shows["primary_title"].str.lower() == title
+                ]
 
             if len(matches) == 1:
                 title_index = matches.index[0]
@@ -200,7 +200,9 @@ class TVRecommender:
         flatten_score[index] = -1
 
         if language is not None and language.strip():
-            language_mask = self.tv_shows["original_language"] == language.lower().strip()
+            language_mask = (
+                self.tv_shows["original_language"] == language.lower().strip()
+            )
             flatten_score[~language_mask] = -1
 
         if country is not None and country.strip():
@@ -262,11 +264,11 @@ if __name__ == "__main__":
     #     ]
     # )
     # got_index = rec.tv_shows[rec.tv_shows["imdb_id"] == "tt0944947"].index[0]
-    # 
+    #
     # hotd_index = rec.tv_shows[rec.tv_shows["imdb_id"] == "tt11198330"].index[0]
-    # 
+    #
     # scores = rec.get_similarities(got_index)
-    # 
+    #
     # print(scores[0, hotd_index])
     # print(
     #     rec.tv_shows.loc[
@@ -274,5 +276,5 @@ if __name__ == "__main__":
     #         ["primary_title", *FIELD_WEIGHTS.keys()],
     #     ].T
     # )
-    
+
     # print(len(results))
