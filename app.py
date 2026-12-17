@@ -41,11 +41,11 @@ movie_recommender = Recommender()
 tv_recommender = TVRecommender()
 
 
-
 def number_of_total_movies():
     with engine.begin() as conn:
         result = conn.execute(text("select count(*) from movies;")).scalar()
     return result
+
 
 def number_of_total_tv_series():
     with engine.begin() as conn:
@@ -61,35 +61,42 @@ def get_popular_movies():
                 " order by imdb_votes desc limit 10;"
             )
         ).fetchall()
-        
+
     return top_movies
 
-def get_all_movies(limit: int=20, offset: int=0):
+
+def get_all_movies(limit: int = 20, offset: int = 0):
     with engine.begin() as conn:
         all_movies = conn.execute(
             text(
                 "select imdb_id, primary_title, release_year, imdb_rating, imdb_votes, poster_path from movies"
                 " order by imdb_votes desc, imdb_id asc limit :limit offset :offset;"
-            ),{"limit": limit, "offset": offset}
+            ),
+            {"limit": limit, "offset": offset},
         ).fetchall()
 
     return all_movies
 
-def get_all_tv_series(limit: int=20, offset: int=0):
+
+def get_all_tv_series(limit: int = 20, offset: int = 0):
     with engine.begin() as conn:
         all_tv_series = conn.execute(
             text(
                 "select imdb_id, primary_title, title_type, release_year, end_year, number_of_seasons, status,"
-                " imdb_rating, imdb_votes, poster_path from tv_shows order by imdb_votes desc, imdb_id asc limit :limit offset :offset;"
-            ),{"limit": limit, "offset": offset}
+                " imdb_rating, imdb_votes, poster_path from tv_shows order by imdb_votes desc, imdb_id asc limit "
+                ":limit offset :offset;"
+            ),
+            {"limit": limit, "offset": offset},
         ).fetchall()
         return all_tv_series
-    
+
+
 # print(len(get_all_movies(limit=20, offset=0)))
 # print(len(get_all_movies(limit=20, offset=20)))
 #
 # print(len(get_all_tv_series(limit=20, offset=0)))
 # print(len(get_all_tv_series(limit=20, offset=20)))
+
 
 def get_popular_tv_series():
     with engine.begin() as conn:
@@ -100,8 +107,6 @@ def get_popular_tv_series():
             )
         ).fetchall()
         return top_tv_series
-
-
 
 
 def escape_like(value: str) -> str:
@@ -119,11 +124,11 @@ def search_autocomplete_data():
         ).fetchall()
     return result
 
+
 # for query in ["dark", "batman", "breaking bad", "inception", "xyzabc"]:
 #     start = perf_counter()
 #     results = search_autocomplete(query)
 #     print(f"{query}: {perf_counter() - start:.4f} seconds | {len(results)} results")
-
 
 
 def search_media(query: str, limit: int = 20):
@@ -139,11 +144,12 @@ def search_media(query: str, limit: int = 20):
                 "media_type, release_year, imdb_rating, imdb_votes, poster_path from tv_shows where "
                 "lower(primary_title) like :pattern escape '!' or lower(original_title) like :pattern escape '!' order "
                 "by imdb_votes desc limit :limit) order by imdb_votes desc limit :limit;"
-            ),{"pattern": pattern, "limit": limit},
+            ),
+            {"pattern": pattern, "limit": limit},
         ).fetchall()
     return result
 
-    
+
 # results = search_media("dark", limit=10)
 #
 # for row in results:
@@ -172,6 +178,7 @@ def search_media(query: str, limit: int = 20):
 #     results = search_media(query, limit=5)
 #     print(f"{query}: {perf_counter() - start:.4f} seconds | {len(results)} results")
 
+
 def get_movie_details(imdb_id: str):
     imdb_id = imdb_id.strip().lower()
     with engine.begin() as conn:
@@ -180,6 +187,7 @@ def get_movie_details(imdb_id: str):
             {"imdb_id": imdb_id},
         ).fetchone()
     return result
+
 
 def get_tv_series_details(imdb_id: str):
     imdb_id = imdb_id.strip().lower()
@@ -209,11 +217,12 @@ def get_genres(imdb_id: str, media_type: str):
         ).fetchall()
     return result
 
+
 # print(get_genres("tt1375666", "movie"))
 # print(get_genres("tt0903747", "tv"))
 
 
-def get_persons(imdb_id: str, media_type: str ,role: str):
+def get_persons(imdb_id: str, media_type: str, role: str):
     with engine.begin() as conn:
         imdb_id = imdb_id.strip().lower()
         role = role.strip().lower()
@@ -233,10 +242,12 @@ def get_persons(imdb_id: str, media_type: str ,role: str):
         ).fetchall()
     return result
 
+
 # print(get_persons("tt1375666", "movie", "actor"))
 # print(get_persons("tt0903747", "tv", "actor"))
 
-def get_keywords(imdb_id: str, media_type:str):
+
+def get_keywords(imdb_id: str, media_type: str):
     with engine.begin() as conn:
         imdb_id = imdb_id.strip().lower()
         media_type = media_type.strip().lower()
@@ -254,8 +265,10 @@ def get_keywords(imdb_id: str, media_type:str):
         ).fetchall()
     return result
 
+
 # print(get_keywords("tt1375666", "movie"))
 # print(get_keywords("tt0903747", "tv"))
+
 
 def get_companies(imdb_id: str, media_type: str):
     with engine.begin() as conn:
@@ -276,6 +289,7 @@ def get_companies(imdb_id: str, media_type: str):
         ).fetchall()
     return result
 
+
 # print(get_companies("tt1375666", "movie"))
 # print(get_companies("tt0903747", "tv"))
 
@@ -290,6 +304,7 @@ def get_movie_collection(collection_id: int):
         ).fetchone()
     return result
 
+
 def get_tv_networks(imdb_id: str):
     with engine.begin() as conn:
         imdb_id = imdb_id.strip().lower()
@@ -297,10 +312,14 @@ def get_tv_networks(imdb_id: str):
             text(
                 "select networks.network_name from networks inner join tv_networks on networks.network_id = "
                 "tv_networks.network_id where tv_networks.imdb_id = :imdb_id;"
-            ),{"imdb_id": imdb_id}
+            ),
+            {"imdb_id": imdb_id},
         ).fetchall()
         return result
+
+
 # print(get_tv_networks("tt0903747"))
+
 
 def get_tv_creators(imdb_id: str):
     with engine.begin() as conn:
@@ -309,9 +328,12 @@ def get_tv_creators(imdb_id: str):
             text(
                 "select creators.creator_name from creators inner join tv_creators on creators.creator_id = "
                 "tv_creators.creator_id where tv_creators.imdb_id = :imdb_id;"
-            ),{"imdb_id": imdb_id}
+            ),
+            {"imdb_id": imdb_id},
         ).fetchall()
         return result
+
+
 # print(get_tv_creators("tt0903747"))
 
 
@@ -332,11 +354,12 @@ def get_countries(imdb_id: str, media_type: str):
         ).fetchall()
     return result
 
+
 # print(get_countries("tt1375666", "movie"))
 # print(get_countries("tt0903747", "tv"))
 
 
-def get_available_languages(media_type:str):
+def get_available_languages(media_type: str):
     with engine.begin() as conn:
         media_type = media_type.strip().lower()
         media_tables = {
@@ -355,12 +378,13 @@ def get_available_languages(media_type:str):
             .all()
         )
         return result
-    
+
+
 # print(get_available_languages("movie"))
 # print(get_available_languages("tv"))
 
 
-def get_available_countries(media_type:str):
+def get_available_countries(media_type: str):
     with engine.begin() as conn:
         media_type = media_type.strip().lower()
         media_tables = {
@@ -370,18 +394,22 @@ def get_available_countries(media_type:str):
         media_table = media_tables[media_type]
         result = (
             conn.execute(
-                text(f"select country_code from {media_table} group by country_code order by count(*) desc, "
-                     f"country_code asc;"),
+                text(
+                    f"select country_code from {media_table} group by country_code order by count(*) desc, "
+                    f"country_code asc;"
+                ),
             )
             .scalars()
             .all()
         )
         return result
-    
+
+
 # print(get_available_countries("movie"))
 # print(get_available_countries("tv"))
 
-def get_languages_name(media_type:str):
+
+def get_languages_name(media_type: str):
     languages = get_available_languages(media_type)
     full_name_languages = {}
     for language in languages:
@@ -393,10 +421,12 @@ def get_languages_name(media_type:str):
             full_name_languages[language] = language
     return full_name_languages
 
+
 # print(get_languages_name("movie"))
 # print(get_languages_name("tv"))
 
-def get_countries_name(media_type:str):
+
+def get_countries_name(media_type: str):
     countries = get_available_countries(media_type)
     full_name_countries = {}
     for country in countries:
@@ -407,6 +437,8 @@ def get_countries_name(media_type:str):
         else:
             full_name_countries[country] = country
     return full_name_countries
+
+
 # print(get_countries_name("movie"))
 # print(get_countries_name("tv"))
 
@@ -414,20 +446,75 @@ autocomplete_data = search_autocomplete_data()
 # print(len(autocomplete_data))
 # print(autocomplete_data[:3])
 
+
 def search_autocomplete(query: str, limit: int = 5):
     query = query.lower().strip()
     result = []
     for row in autocomplete_data:
-        if query in (row.primary_title or "").lower() or query in (row.original_title or "").lower():
+        if (
+            query in (row.primary_title or "").lower()
+            or query in (row.original_title or "").lower()
+        ):
             result.append(row)
         if len(result) >= limit:
             break
     return result
 
+def get_tv_seasons(imdb_id):
+    imdb_id = imdb_id.strip().lower()
+    with engine.begin() as conn:
+        seasons = conn.execute(
+            text(
+                "select distinct season_number from episodes where tv_id = :imdb_id  and season_number is not null "
+                "order by season_number asc;"
+            ),{"imdb_id": imdb_id},
+        ).scalars().fetchall()
+    return seasons
+
+def get_season_episodes(imdb_id, season_number):
+    imdb_id = imdb_id.strip().lower()
+    season_number = int(season_number)
+    with engine.begin() as conn:
+        episodes = conn.execute(
+            text(
+                "select distinct episode_id, episode_number, primary_title, original_title, runtime_minutes, "
+                "imdb_rating, imdb_votes, release_year from episodes where tv_id = :imdb_id and season_number = "
+                ":season_number order by episode_number asc;"
+            ),{"imdb_id": imdb_id, "season_number": season_number},
+        ).fetchall()
+        
+    return episodes
+
+def get_episode_details(episode_id):
+    episode_id = episode_id.strip().lower()
+    with engine.begin() as conn:
+        details = conn.execute(
+            text(
+                "select episodes.*, tv_shows.primary_title as series_title, tv_shows.backdrop_path from episodes inner"
+                " join tv_shows on episodes.tv_id = tv_shows.imdb_id where episodes.episode_id = :episode_id;"
+            ),
+            {"episode_id": episode_id},
+        ).fetchone()
+    return details
+
+def get_episode_persons(episode_id, role):
+    episode_id = episode_id.strip().lower()
+    role = role.strip().lower()
+    with engine.begin() as conn:
+        details = conn.execute(
+            text(
+                f"select episode_persons.role, episode_persons.cast_order, persons.person_name from episode_persons "
+                f"inner join persons on episode_persons.person_id = persons.person_id where episode_id = :episode_id "
+                f"and episode_persons.role = :role order by episode_persons.cast_order asc;"
+            ),{"episode_id": episode_id, "role": role},
+        ).fetchall()
+    return details
+
 # for query in ["dark", "batman", "breaking bad", "inception", "xyzabc"]:
 #     start = perf_counter()
 #     results = search_autocomplete(query)
 #     print(f"{query}: {perf_counter() - start:.4f} seconds | {len(results)} results")
+
 
 @flask_app_object.route("/")
 def homepage():
@@ -463,13 +550,14 @@ def autocomplete_search():
         result = jsonify([])
     return result
 
+
 @flask_app_object.route("/movies")
 def movies():
-    page = request.args.get("page",1,type=int)
+    page = request.args.get("page", 1, type=int)
     page = max(1, page)
     limit = 20
     total_movies = number_of_total_movies()
-    max_page = max(1,math.ceil(total_movies / limit))
+    max_page = max(1, math.ceil(total_movies / limit))
     page = min(max_page, page)
     offset = (page - 1) * limit
     movies_to_display = get_all_movies(limit=limit, offset=offset)
@@ -480,7 +568,6 @@ def movies():
         max_page=max_page,
         total_movies=total_movies,
     )
-    
 
 
 @flask_app_object.route("/movie/<imdb_id>")
@@ -492,12 +579,12 @@ def movie_details(imdb_id: str):
     language = (request.args.get("language") or "").strip().lower()
     country = (request.args.get("country") or "").strip().upper()
     genres = get_genres(imdb_id, "movie")
-    directors = get_persons(imdb_id, "movie","director")
-    writers = get_persons(imdb_id,"movie","writer")
-    actors = get_persons(imdb_id, "movie","actor")
-    keywords = get_keywords(imdb_id,"movie")
-    production_companies = get_companies(imdb_id,"movie")
-    countries = get_countries(imdb_id,"movie")
+    directors = get_persons(imdb_id, "movie", "director")
+    writers = get_persons(imdb_id, "movie", "writer")
+    actors = get_persons(imdb_id, "movie", "actor")
+    keywords = get_keywords(imdb_id, "movie")
+    production_companies = get_companies(imdb_id, "movie")
+    countries = get_countries(imdb_id, "movie")
     collection_id = movie.collection_id
     collection = (
         get_movie_collection(collection_id) if collection_id is not None else None
@@ -545,6 +632,7 @@ def movie_details(imdb_id: str):
         recommendations=recommendations,
     )
 
+
 @flask_app_object.route("/tv")
 def tv_series():
     page = request.args.get("page", 1, type=int)
@@ -581,6 +669,15 @@ def tv_details(imdb_id: str):
     creators = get_tv_creators(imdb_id)
     language = (request.args.get("language") or "").strip().lower()
     country = (request.args.get("country") or "").strip().upper()
+    seasons = get_tv_seasons(imdb_id)
+    if seasons:
+        selected_season = request.args.get("season", type=int)
+        if selected_season not in seasons:
+            selected_season = seasons[0]
+        episodes = get_season_episodes(imdb_id,selected_season)
+    else:
+        selected_season = None
+        episodes = []
     available_languages = get_languages_name("tv")
     if language not in available_languages:
         language = ""
@@ -592,7 +689,6 @@ def tv_details(imdb_id: str):
     )
     if recommendations_df is not None:
         recommendations_df["poster_path"] = recommendations_df["poster_path"].fillna("")
-
         recommendations = recommendations_df[
             [
                 "imdb_id",
@@ -623,7 +719,25 @@ def tv_details(imdb_id: str):
         recommendations=recommendations,
         creators=creators,
         networks=networks,
+        seasons=seasons,
+        selected_season=selected_season,
+        episodes=episodes,
     )
+
+@flask_app_object.route("/episode/<episode_id>")
+def episode_details(episode_id):
+    episode = get_episode_details(episode_id)
+    if not episode:
+        abort(404)
+    episode_actor = get_episode_persons(episode_id,"actor")
+    episode_director = get_episode_persons(episode_id,"director")
+    episode_writer = get_episode_persons(episode_id,"writer")
+    return render_template("episode.html",
+                           episode=episode,
+                           actors=episode_actor,
+                           directors=episode_director,
+                           writers=episode_writer,
+                           )
 
 
 if __name__ == "__main__":

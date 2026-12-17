@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}{{ episode.primary_title }}{% endblock %}
+{% block content %}
+    <a class="episode-back" href="{{ url_for('tv_details', imdb_id=episode.tv_id, season=episode.season_number) }}"> &larr; {{ episode.series_title }}</a>
+    <section class="episode-hero"
+          {% if episode.backdrop_path %} style="background-image: linear-gradient(rgba(16, 20, 30, 0.8),rgba(16, 20, 30, 0.8)),url('https://image.tmdb.org/t/p/w1280{{ episode.backdrop_path }}');" {% endif %}>
+
+        <p>S{{ episode.season_number }} E{{ episode.episode_number }} </p>
+        <h1>{{ episode.primary_title or "Title Not Available" }}</h1>
+        <p><strong>Release Year: </strong>{{ episode.release_year or "N/A" }} </p>
+        <p>
+            <strong>Runtime: </strong>
+            {% if episode.runtime_minutes is not none %}
+                {{ episode.runtime_minutes }} min 
+            {% else %} N/A 
+            {% endif %}
+        </p>
+        <p><strong>IMDb Rating: </strong>{{ episode.imdb_rating or "N/A" }}</p>
+        <p><strong>IMDb Votes: </strong>{{ "{:,}".format(episode.imdb_votes) if episode.imdb_votes is not none else "N/A" }}</p>
+    </section>
+    <section class="episode-persons">
+        <div class="episode-directors">
+            <h2>DIRECTED BY</h2>
+            {% if directors %}
+            <p>
+                {% for director in directors %}
+                    {{ director.person_name }}{% if not loop.last %}, {% endif %}
+                {% endfor %}
+            </p>
+            {% else %}
+                <p>No Directors Found</p>
+            {% endif %}
+        </div>
+
+        <div class="episode-writers">
+            <h2>WRITTEN BY</h2>
+            {% if writers %}
+            <p>
+                {% for writer in writers %}
+                    {{ writer.person_name }}{% if not loop.last %}, {% endif %}
+                {% endfor %}
+            </p>
+            {% else %}
+                <p>No Writers Found</p>
+            {% endif %}
+        </div>
+
+        <div class="episode-actors">
+            <h2>ACTORS</h2>
+            {% if actors %}
+            <p>
+                {% for actor in actors %}
+                    {{ actor.person_name }}{% if not loop.last %}, {% endif %}
+                {% endfor %}
+            </p>
+            {% else %}
+                <p>No Actors Found</p>
+            {% endif %}
+        </div>
+
+    </section>
+
+{% endblock %}

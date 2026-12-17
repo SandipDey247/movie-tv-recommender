@@ -129,6 +129,39 @@
     </p>
 </section>
 
+<section class="season-episodes-section">
+    <h2>Seasons</h2>
+    {% if seasons %}
+        <form method="GET" action="{{ url_for('tv_details', imdb_id=tv.imdb_id) }}">
+            <label for="selected_season">Choose Season</label>
+            <select name="season" id="selected_season" class="season-dropdown">
+                {% for season in seasons %} 
+                    <option value="{{ season }}"
+                            {% if season == selected_season %}selected{% endif %}>
+                        {{ season }}
+                    </option>
+                {% endfor %}
+            </select>
+            <button type="submit">Show Episodes</button>
+        </form>
+        {% if episodes %}
+            {% for episode in episodes %}
+                <h2>{{ episode.episode_number }}. <a href="{{ url_for('episode_details', episode_id = episode.episode_id) }}">{{ episode.primary_title or 'Unknown Title' }}</a></h2>
+                <p>
+                    Release Year:{{ episode.release_year or 'N/A' }} 
+                    Runtime:{{ episode.runtime_minutes or 'N/A'}}
+                    IMDb Ratings: {{ episode.imdb_rating or 'N/A'  }}
+                    IMDb Votes: {{ episode.imdb_votes if episode.imdb_votes is not none else 'N/A' }}
+                </p> 
+            {% endfor %}
+        {% else %}
+            No Episodes Available
+        {% endif %}
+    {% else %}
+        No seasons Available.
+    {% endif %}
+</section>
+
 <section class="recommendation-section" id="recommendation">
   <h2>Similar TV Series</h2>
   <form class="recommendation-filters"
