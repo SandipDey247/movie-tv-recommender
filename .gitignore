@@ -21,3 +21,20 @@ __pycache__/
 # Datasets and generated files
 data/raw/
 data/processed/
+# Local caches and editor files
+.ruff_cache/
+.pytest_cache/
+~$*
+.DS_Store
+Thumbs.db
+/notebook/Untitled*.ipynb
+
+# Data-filled reports and local copies
+/excel/*.xlsx
+/powerbi/*.pbix
+/powerbi/Theme/preview.png
+
+# Downloaded SQL duplicates and local notes
+/sql/*(1).sql
+/sql/README.md
+Publication-checklist.md

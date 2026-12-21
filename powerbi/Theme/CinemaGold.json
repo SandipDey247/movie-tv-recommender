@@ -1,0 +1,143 @@
+{
+  "name": "Cinema | Midnight Gold",
+  "dataColors": [
+    "#F5C451",
+    "#65D7D1",
+    "#94ACFF",
+    "#FF9179",
+    "#B6DE8D",
+    "#CFACFF",
+    "#76C1F6",
+    "#ED9ABA"
+  ],
+  "foreground": "#F5F6FA",
+  "foregroundNeutralSecondary": "#BECADC",
+  "foregroundNeutralTertiary": "#9FABBE",
+  "foregroundNeutralLight": "#8091AA",
+  "background": "#0B101A",
+  "backgroundLight": "#151E2D",
+  "backgroundNeutral": "#202E43",
+  "backgroundDark": "#303E53",
+  "tableAccent": "#F5C451",
+  "good": "#65D7B2",
+  "neutral": "#F5C451",
+  "bad": "#FF897E",
+  "maximum": "#F5C451",
+  "center": "#94ACFF",
+  "minimum": "#43719A",
+  "textClasses": {
+    "callout": {
+      "fontSize": 29,
+      "color": "#F5F6FA",
+      "fontFace": "Segoe UI Semibold"
+    },
+    "title": {
+      "fontSize": 15,
+      "color": "#F5F6FA",
+      "fontFace": "Segoe UI Semibold"
+    },
+    "header": {
+      "fontSize": 13,
+      "color": "#F5F6FA",
+      "fontFace": "Segoe UI"
+    },
+    "label": {
+      "fontSize": 11,
+      "color": "#BECADC",
+      "fontFace": "Segoe UI"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "show": false
+          }
+        ],
+        "border": [
+          {
+            "show": false
+          }
+        ],
+        "title": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#F5F6FA"
+              }
+            },
+            "fontSize": 15,
+            "fontFamily": "Segoe UI Semibold"
+          }
+        ],
+        "categoryAxis": [
+          {
+            "showAxisTitle": false,
+            "labelColor": {
+              "solid": {
+                "color": "#BECADC"
+              }
+            },
+            "gridlineColor": {
+              "solid": {
+                "color": "#303E53"
+              }
+            },
+            "fontSize": 11
+          }
+        ],
+        "valueAxis": [
+          {
+            "showAxisTitle": false,
+            "labelColor": {
+              "solid": {
+                "color": "#BECADC"
+              }
+            },
+            "gridlineColor": {
+              "solid": {
+                "color": "#303E53"
+              }
+            },
+            "fontSize": 11
+          }
+        ],
+        "legend": [
+          {
+            "labelColor": {
+              "solid": {
+                "color": "#BECADC"
+              }
+            },
+            "fontSize": 11
+          }
+        ],
+        "labels": [
+          {
+            "color": {
+              "solid": {
+                "color": "#F5F6FA"
+              }
+            },
+            "fontSize": 11
+          }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#0B101A"
+              }
+            },
+            "transparency": 0
+          }
+        ]
+      }
+    }
+  }
+}

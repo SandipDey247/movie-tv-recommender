@@ -557,3 +557,32 @@ body {
   padding: 10px 16px;
 }
 
+.site-footer {
+  background-color: #202735;
+  color: #cbd5e1;
+  padding: 24px 16px;
+  margin-top: 32px;
+  border-top: 1px solid #374151;
+  font-size: 0.9rem;
+}
+
+.site-footer p {
+  margin-bottom: 8px;
+}
+
+.site-footer a {
+  color: #eab308;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.site-footer a:hover,
+.site-footer a:focus-visible {
+  color: #facc15;
+  text-decoration: underline;
+}
+
+.site-footer small {
+  color: #94a3b8;
+}
+

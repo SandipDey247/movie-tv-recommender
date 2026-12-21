@@ -11,7 +11,7 @@ from urllib3.util.retry import Retry
 from requests.exceptions import HTTPError
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 PROCESSED_DIR = ROOT / "data" / "processed"
 INPUT_FILE = PROCESSED_DIR / "movies_features.csv"
 OUTPUT_FILE = PROCESSED_DIR / "tmdb_info.csv"

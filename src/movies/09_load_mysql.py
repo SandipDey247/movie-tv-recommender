@@ -11,7 +11,7 @@ pd.set_option("display.max_columns", None)
 pd.set_option("display.max_colwidth", None)
 pd.set_option("display.width", 200)
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
+ROOT = pathlib.Path(__file__).resolve().parents[2]
 PROCESSED_DIR = ROOT / "data" / "processed"
 INPUT_FILE = PROCESSED_DIR / "imdb_tmdb_combined_features.csv"
 PERSONS_FILE = PROCESSED_DIR / "persons.csv"

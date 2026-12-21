@@ -1,6 +1,5 @@
 import math
 import os
-from time import perf_counter
 
 import pycountry
 from dotenv import load_dotenv
@@ -8,7 +7,7 @@ from flask import Flask, abort, jsonify, render_template, request
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import URL
 
-from src.recommender import Recommender
+from src.movies.recommender import Recommender
 from src.tv.tv_recommender import TVRecommender
 
 load_dotenv()
@@ -460,16 +459,23 @@ def search_autocomplete(query: str, limit: int = 5):
             break
     return result
 
+
 def get_tv_seasons(imdb_id):
     imdb_id = imdb_id.strip().lower()
     with engine.begin() as conn:
-        seasons = conn.execute(
-            text(
-                "select distinct season_number from episodes where tv_id = :imdb_id  and season_number is not null "
-                "order by season_number asc;"
-            ),{"imdb_id": imdb_id},
-        ).scalars().fetchall()
+        seasons = (
+            conn.execute(
+                text(
+                    "select distinct season_number from episodes where tv_id = :imdb_id  and season_number is not null "
+                    "order by season_number asc;"
+                ),
+                {"imdb_id": imdb_id},
+            )
+            .scalars()
+            .fetchall()
+        )
     return seasons
+
 
 def get_season_episodes(imdb_id, season_number):
     imdb_id = imdb_id.strip().lower()
@@ -480,10 +486,12 @@ def get_season_episodes(imdb_id, season_number):
                 "select distinct episode_id, episode_number, primary_title, original_title, runtime_minutes, "
                 "imdb_rating, imdb_votes, release_year from episodes where tv_id = :imdb_id and season_number = "
                 ":season_number order by episode_number asc;"
-            ),{"imdb_id": imdb_id, "season_number": season_number},
+            ),
+            {"imdb_id": imdb_id, "season_number": season_number},
         ).fetchall()
-        
+
     return episodes
+
 
 def get_episode_details(episode_id):
     episode_id = episode_id.strip().lower()
@@ -497,6 +505,7 @@ def get_episode_details(episode_id):
         ).fetchone()
     return details
 
+
 def get_episode_persons(episode_id, role):
     episode_id = episode_id.strip().lower()
     role = role.strip().lower()
@@ -506,9 +515,11 @@ def get_episode_persons(episode_id, role):
                 f"select episode_persons.role, episode_persons.cast_order, persons.person_name from episode_persons "
                 f"inner join persons on episode_persons.person_id = persons.person_id where episode_id = :episode_id "
                 f"and episode_persons.role = :role order by episode_persons.cast_order asc;"
-            ),{"episode_id": episode_id, "role": role},
+            ),
+            {"episode_id": episode_id, "role": role},
         ).fetchall()
     return details
+
 
 # for query in ["dark", "batman", "breaking bad", "inception", "xyzabc"]:
 #     start = perf_counter()
@@ -674,7 +685,7 @@ def tv_details(imdb_id: str):
         selected_season = request.args.get("season", type=int)
         if selected_season not in seasons:
             selected_season = seasons[0]
-        episodes = get_season_episodes(imdb_id,selected_season)
+        episodes = get_season_episodes(imdb_id, selected_season)
     else:
         selected_season = None
         episodes = []
@@ -724,20 +735,22 @@ def tv_details(imdb_id: str):
         episodes=episodes,
     )
 
+
 @flask_app_object.route("/episode/<episode_id>")
 def episode_details(episode_id):
     episode = get_episode_details(episode_id)
     if not episode:
         abort(404)
-    episode_actor = get_episode_persons(episode_id,"actor")
-    episode_director = get_episode_persons(episode_id,"director")
-    episode_writer = get_episode_persons(episode_id,"writer")
-    return render_template("episode.html",
-                           episode=episode,
-                           actors=episode_actor,
-                           directors=episode_director,
-                           writers=episode_writer,
-                           )
+    episode_actor = get_episode_persons(episode_id, "actor")
+    episode_director = get_episode_persons(episode_id, "director")
+    episode_writer = get_episode_persons(episode_id, "writer")
+    return render_template(
+        "episode.html",
+        episode=episode,
+        actors=episode_actor,
+        directors=episode_director,
+        writers=episode_writer,
+    )
 
 
 if __name__ == "__main__":
