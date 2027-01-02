@@ -1,127 +1,354 @@
-# Movie and TV recommender
+# Movie & TV Recommendation and Analytics Platform
 
-Search a catalogue of **49,570 movies and 13,034 TV shows**, choose a title and explore up to ten similar titles. The Flask app supports language and country filters. Series pages also let viewers browse seasons and individual episodes.
+A full-stack movie and television recommendation platform built using Python, Flask, SQL, IMDb and TMDB datasets. The project combines content-based recommendation systems, relational database engineering, web application development and business intelligence.
 
-The project uses the same IMDb and TMDB records for recommendations and analysis. The MySQL database links titles to credits and genres. Python notebooks, Excel and Power BI explore how ratings vary across titles and how production budgets relate to reported revenue.
+**Live Demo:** [Movie & TV Recommendation Platform](https://movie-tv-recommender-65j1.onrender.com)
 
-## Findings
+**GitHub Repository:** [SandipDey247/movie-tv-recommender](https://github.com/SandipDey247/movie-tv-recommender)
 
-| Question | Result in this snapshot |
-| --- | --- |
-| How do ratings compare? | TV shows averaged 7.19 and movies averaged 6.23. The median gap was slightly smaller at 7.3 versus 6.4. |
-| How did release counts change around 2020? | The catalogue contains 1,745 releases in 2019, 1,326 in 2020 and 1,780 in 2022. Coverage varies by year. |
-| How do ratings vary by genre? | Among the ten most common movie genres, Drama had the highest median at 6.6 and Horror the lowest at 5.3. A film can appear in several genres. |
-| Do higher budgets predict higher ratings? | In the financial sample, budget had a strong positive correlation with revenue (Pearson r = 0.71) and almost no linear correlation with IMDb rating (r = 0.02). |
+---
 
-The financial analysis covers 11,378 movies with both budget and revenue of at least USD 1,000. Reported revenue exceeded the production budget for 7,288 of them (64.05%). Marketing costs, distribution fees and revenue sharing affect actual profit. The correlations describe associations and cannot establish cause.
+## Project Overview
 
-See the [five visual analyses](notebook/05_movie_tv_visual_analysis.ipynb) and the [financial queries](sql/04_financials.sql).
+The platform provides a searchable catalogue of:
 
-## How recommendations work
+- **49,570 movies**
+- **13,034 TV shows**
+- **1,284,723 TV episodes**
 
-The [movie model](src/movies/recommender.py) and [TV model](src/tv/tv_recommender.py) rank titles separately. They work without a user account or viewing history.
+Users can explore movie and TV show details, discover similar titles through content-based recommendations, filter results by language and country, and browse TV seasons and individual episodes.
 
-1. Each model builds a separate TF-IDF representation for each feature, including genre, cast, directors, writers, keywords and overview. The TV model also uses creators.
-2. The model scales each feature block and joins the blocks into a sparse matrix. For a selected title, it calculates a scaled dot product against the catalogue. Movies in the same collection receive a 0.15 bonus.
-3. The model excludes the selected title and filters candidates by votes and any selected language or country. The minimum vote count is 10% of the selected title’s votes, bounded between 1,000 and 20,000.
-4. The app shows up to ten positive scores in descending order. Narrow filters can yield fewer matches.
+The project also includes a separate analytical component using Python, SQL, Excel and Power BI to explore ratings, genres, production budgets, revenue, TV content and cast-and-crew information.
 
-For example, a film with 80,000 votes sets an 8,000-vote minimum. A film with 500,000 votes sets a 20,000-vote minimum. This rule can exclude relevant niche titles. The [evaluation notebook](notebook/03_recommender_evaluation.ipynb) examines individual similarity scores. It uses row positions from the original snapshot, so check the selected titles after a refresh. Recommendation quality has yet to be measured against user feedback.
+## Live Application & Deployment
 
-## Explore the project
+The Flask application is deployed on **Render**, with the relational database hosted on **TiDB Cloud**.
 
-| Area | What to inspect |
-| --- | --- |
-| [Flask application](app.py) | Catalogue browsing, autocomplete, recommendation filters and episode navigation |
-| [Templates](templates) and [JavaScript](static/js/script.js) | Shared Jinja components, keyboard navigation and handling of delayed search responses |
-| [Movie](src/movies), [TV](src/tv) and [episode](src/tv/episodes) pipelines | IMDb ingestion, TMDB enrichment, feature preparation and MySQL loading |
-| [MySQL schema](sql/01_schema.sql) | 25 tables, with junction tables for relationships such as titles and people |
-| [Notebooks](notebook) | IMDb and TMDB exploration, similarity checks, episode coverage and visual analysis |
-| [Power BI theme](powerbi/Theme) | Midnight Gold colour palette and report background |
+### Deployment Architecture
 
-## Reporting
+```text
+             User / Web Browser
+                     |
+                     v
+             Render (Flask App)
+                     |
+              Gunicorn Server
+                     |
+                     v
+              SQLAlchemy
+                     |
+              Secure Connection
+                     |
+                     v
+              TiDB Cloud
+           (MySQL-compatible DB)
+                     |
+              25 Database Tables
+```
 
-**Power BI.** The report uses 20 model tables, 22 active relationships and 81 measures across five visible pages. Overview separates 62,604 titles from 1,284,723 episode records. Movies and Financials cover genres and production economics. TV & Episodes compares series metadata with individual episode records. Cast & Crew counts people across roles. The [lookup script](src/generate_powerbi_lookups.py) produces language and country mappings.
+**Deployment components:**
 
-**Excel.** Power Query prepares movie, TV and financial tables. Ten PivotTables support five charts and three language slicers. The top-ten language ranking stays independent of the movie language slicer. A title selector retrieves a film’s financial details using XLOOKUP. Refreshing the local workbook requires updating its CSV source paths.
+| Component | Technology |
+|---|---|
+| Application hosting | Render |
+| Web framework | Flask |
+| Production server | Gunicorn |
+| Cloud database | TiDB Cloud |
+| Database connectivity | SQLAlchemy |
+| Database protocol | MySQL-compatible |
+| Secure connection | SSL |
 
-The data-filled workbook, Power BI report, source datasets and generated matrices stay local. The setup below rebuilds the Python and MySQL components. The dashboard descriptions document the separate reporting work.
+The application uses environment variables for database credentials and connection configuration. Sensitive credentials are not stored in the repository.
 
-## Run locally
+**Note:** The free Render service may enter sleep mode after inactivity, so the first request after a period of inactivity can take longer to respond.
 
-Use Python 3.13 or 3.14, MySQL 8 and a TMDB API key. Run these commands in PowerShell from the repository root. The application needs both a populated database and generated feature files.
+## Application Features
 
-### 1. Configure Python
+### 1. Movie Recommendations
+
+- Content-based movie recommendations.
+- Explore up to ten similar movies.
+- Separate movie recommendation model.
+- Similarity ranking based on multiple movie attributes.
+- Collection-based recommendation bonus.
+
+### 2. TV Show Recommendations
+
+- Independent TV show recommendation model.
+- Similarity-based recommendations.
+- TV metadata, genres, keywords, creators and cast.
+- Season and episode navigation.
+
+### 3. Search and Discovery
+
+- Movie and TV catalogue browsing.
+- Search autocomplete.
+- Search result navigation.
+- Individual movie and TV detail pages.
+- Language and country filters.
+- Episode-level information.
+
+## Recommendation Methodology
+
+The project implements separate content-based recommendation systems for movies and TV shows.
+
+### Feature Engineering
+
+The models use TF-IDF representations of multiple content attributes.
+
+**Movie features:**
+- Genres
+- Directors
+- Writers
+- Cast
+- Keywords
+- Overview
+
+**TV show features:**
+- Genres
+- Creators
+- Directors
+- Writers
+- Cast
+- Keywords
+- Overview
+
+### Recommendation Process
+
+1. Individual feature groups are converted into TF-IDF representations.
+2. Feature matrices are scaled and combined into sparse matrices.
+3. Similarity scores are calculated using dot products.
+4. The selected title is excluded from its recommendation results.
+5. Candidate titles are filtered using vote thresholds and optional language and country filters.
+6. The highest-scoring positive matches are returned.
+
+Movies belonging to the same collection receive an additional recommendation score.
+
+The models operate independently without requiring user accounts, viewing history or collaborative filtering.
+
+Recommendation quality has been examined through individual examples and similarity-score analysis; a formal user-feedback evaluation has not yet been conducted.
+
+## Database Engineering
+
+The project uses a relational MySQL-compatible database containing 25 tables.
+
+The database connects movies, TV shows, episodes, genres, keywords, people, production companies, networks and other metadata.
+
+**Database highlights:**
+
+- Relational database design.
+- Primary and foreign key relationships.
+- Many-to-many relationships through junction tables.
+- Movie, TV and episode data management.
+- Cast and crew role management.
+- Data loading and validation.
+- SQL queries for catalogue and financial analysis.
+
+The database is hosted on TiDB Cloud for the deployed application.
+
+See the [database schema](sql/01_schema.sql) and the MySQL documentation in the `sql` directory.
+
+## Data Engineering Pipeline
+
+The project combines IMDb datasets and TMDB API data.
+
+### Data Sources
+
+- [IMDb Non-Commercial Datasets](https://developer.imdb.com/non-commercial-datasets/)
+- [The Movie Database (TMDB)](https://www.themoviedb.org/)
+
+### Processing Workflow
+
+1. Extract movie, TV show and episode information from IMDb datasets.
+2. Process ratings, genres, crew and principal cast information.
+3. Enrich records using TMDB metadata.
+4. Prepare keywords and additional title information.
+5. Generate recommendation feature datasets.
+6. Load processed records into the relational database.
+7. Validate loaded data using SQL queries.
+
+Python scripts are organized into separate movie, TV and episode processing pipelines.
+
+## Data Analysis & Business Intelligence
+
+The project also includes analytical work using Python notebooks, Excel and Power BI.
+
+### Power BI
+
+The Power BI report explores:
+
+- Overall movie and TV catalogue statistics.
+- IMDb ratings and weighted ratings.
+- Genre distribution.
+- Movie production budgets and revenue.
+- Movie financial performance and ROI.
+- TV shows and episode-level statistics.
+- Cast and crew information.
+
+### Excel
+
+Excel analysis includes:
+
+- Power Query data preparation.
+- PivotTables and PivotCharts.
+- Language-based analysis.
+- Movie financial analysis.
+- Interactive slicers.
+- XLOOKUP-based movie financial information retrieval.
+
+### Python Analysis
+
+Jupyter notebooks cover:
+
+- Data exploration and cleaning.
+- Feature engineering.
+- Recommendation development.
+- Similarity-score analysis.
+- Movie and TV data visualization.
+
+The data-filled Excel workbook, Power BI report and original datasets are maintained separately rather than publishing private or oversized data files in the repository.
+
+## Technology Stack
+
+| Category | Technologies |
+|---|---|
+| Programming | Python |
+| Backend | Flask |
+| Frontend | HTML, CSS, JavaScript, Bootstrap |
+| Database | MySQL, TiDB Cloud |
+| Database connectivity | SQLAlchemy |
+| Machine Learning | Scikit-learn, TF-IDF |
+| Data Processing | Pandas, NumPy, SciPy |
+| Data Analysis | Jupyter Notebook |
+| Business Intelligence | Power BI, Excel |
+| Data Sources | IMDb, TMDB API |
+| Deployment | Render, Gunicorn |
+| Version Control | Git, GitHub |
+
+## Project Structure
+
+```text
+movie-tv-recommender/
+│
+├── app.py
+├── requirements.txt
+├── .env.example
+├── README.md
+│
+├── src/
+│   ├── movies/
+│   ├── tv/
+│   │   └── episodes/
+│   └── generate_powerbi_lookups.py
+│
+├── sql/
+│   ├── README.md
+│   ├── 01_schema.sql
+│   ├── 02_data_quality.sql
+│   ├── 03_catalog.sql
+│   ├── 04_financials.sql
+│   ├── 05_tv_episodes.sql
+│   └── 06_cast_crew.sql
+│
+├── templates/
+├── static/
+│
+├── notebook/
+│
+├── data/
+│   ├── raw/
+│   └── processed/
+│
+└── powerbi/
+    └── Theme/
+```
+
+## Running the Project Locally
+
+### Prerequisites
+
+- Python 3.13 or 3.14
+- MySQL 8
+- TMDB API key
+- Git
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/SandipDey247/movie-tv-recommender.git
+
+cd movie-tv-recommender
+```
+
+### 2. Create a virtual environment
 
 ```powershell
 python -m venv .venv
+
 .\.venv\Scripts\Activate.ps1
+```
+
+### 3. Install dependencies
+
+```bash
 python -m pip install -r requirements.txt
-if (!(Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-Fill in the MySQL credentials and TMDB API key in your local `.env`. The default database name is `movie_recommender_db`. Keep credentials private.
+### 4. Configure environment variables
 
-### 2. Prepare data and schema
+Create a local `.env` file using `.env.example`.
 
-Download the [IMDb datasets](https://datasets.imdbws.com/) according to their terms. Keep the following files compressed in `data/raw/imdb/`.
+Configure the required database connection settings and TMDB API key.
 
-```text
-title.basics.tsv.gz
-title.ratings.tsv.gz
-title.crew.tsv.gz
-title.principals.tsv.gz
-name.basics.tsv.gz
-title.akas.tsv.gz
-title.episode.tsv.gz
+Never commit your actual `.env` file or database credentials.
+
+### 5. Prepare the database and datasets
+
+Download the required IMDb datasets and follow the processing scripts in the `src/movies`, `src/tv` and `src/tv/episodes` directories.
+
+Create the database schema using:
+
+```sql
+sql/01_schema.sql
 ```
 
-Run [01_schema.sql](sql/01_schema.sql) once on a fresh MySQL installation with permission to create the database and tables. Skip schema creation if the tables already exist.
+Run the corresponding data-processing and loading scripts in their documented order.
 
-### 3. Build the catalogue
+### 6. Start the application
 
-Run the scripts in order for a new build. TMDB enrichment makes external API calls and may take considerable time. Check the output and failed-ID logs before continuing. The loaders expect the tables from step 2. Check existing row counts before retrying a partial load.
-
-```powershell
-python src/movies/01_load_movies.py
-python src/movies/02_add_crew.py
-python src/movies/03_add_cast.py
-python src/movies/04_add_names.py
-python src/movies/05_build_features.py
-python src/movies/06_fetch_tmdb_data.py
-python src/movies/07_add_tmdb_features.py
-python src/movies/08_prepare_akas.py
-python src/movies/09_load_mysql.py
-
-python src/tv/01_load_tv.py
-python src/tv/02_add_tv_crew.py
-python src/tv/03_add_tv_cast.py
-python src/tv/04_add_tv_names.py
-python src/tv/05_add_tv_tmdb_features.py
-python src/tv/06_build_tv_features.py
-python src/tv/load_tv_mysql.py
-
-python src/tv/episodes/01_load_episodes.py
-python src/tv/episodes/02_add_episodes_crew.py
-python src/tv/episodes/03_add_episodes_cast.py
-python src/tv/episodes/04_add_episode_names.py
-python src/tv/episodes/05_load_episodes_sql.py
-```
-
-Check the loaded records with [data quality](sql/02_data_quality.sql), [catalogue](sql/03_catalog.sql), [financial](sql/04_financials.sql), [episode](sql/05_tv_episodes.sql) and [credit](sql/06_cast_crew.sql) queries. Counts can change as the sources update. The movie and TV samples require at least 1,000 IMDb votes per title.
-
-### 4. Start the app
-
-```powershell
+```bash
 python app.py
 ```
 
-Open [localhost:5000](http://127.0.0.1:5000/). The first run builds sparse matrices from `imdb_tmdb_combined_features.csv` and `tv_shows_features.csv` in `data/processed/`. Later runs reuse the cache when the data and model configuration match. The Flask debug server is for local development only.
+Open:
 
-To explore the notebooks, run `python -m jupyterlab` from the project root and open a notebook in the `notebook/` directory.
+http://127.0.0.1:5000/
 
-## Sources and credits
+The application requires the populated database and processed movie and TV feature CSV files.
 
-Sandip Dey created this portfolio project using [IMDb non-commercial datasets](https://developer.imdb.com/non-commercial-datasets/) and [TMDB](https://www.themoviedb.org/). Review the providers’ terms before reusing or distributing data or images.
+## Project Limitations
+
+- Recommendations are based on content similarity rather than user behaviour.
+- The vote-based filtering threshold can exclude relevant niche titles.
+- Recommendation quality has not yet been evaluated through a formal user-feedback study.
+- Financial analysis uses reported production budgets and revenues, not complete profitability figures.
+- IMDb and TMDB data coverage can vary between titles and release years.
+- **Alternative titles:** Alternative movie titles are available through IMDb's alternative title data. Equivalent alternative title coverage is not currently implemented for TV series or individual episodes.
+
+## Sources & Attribution
+
+This project was independently developed using publicly available IMDb non-commercial datasets and TMDB API data.
+
+- [IMDb Non-Commercial Datasets](https://developer.imdb.com/non-commercial-datasets/)
+- [TMDB](https://www.themoviedb.org/)
+- [TMDB API Documentation](https://developer.themoviedb.org/docs)
 
 This product uses the TMDB API but is not endorsed or certified by TMDB.
+
+All third-party datasets, trademarks and images remain subject to their respective providers' terms and conditions.
+
+---
+
+**Developed by Sandip Dey**
+
+GitHub: [SandipDey247](https://github.com/SandipDey247)
