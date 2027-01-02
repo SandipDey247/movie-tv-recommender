@@ -1,6 +1,7 @@
 import math
 import os
 
+import certifi
 import pycountry
 from dotenv import load_dotenv
 from flask import Flask, abort, jsonify, render_template, request
@@ -34,7 +35,13 @@ url = URL.create(
     query={"charset": "utf8mb4"},
 )
 
-engine = create_engine(url)
+connect_args = {}
+if os.getenv("MYSQL_SSL") == "true":
+    connect_args = {"ssl_ca": certifi.where(),
+                    "ssl_verify_cert": True,
+                    "ssl_verify_identity": True}
+engine = create_engine(url, connect_args=connect_args, pool_pre_ping=True)
+
 flask_app_object = Flask(__name__)
 movie_recommender = Recommender()
 tv_recommender = TVRecommender()
